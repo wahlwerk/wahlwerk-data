@@ -87,11 +87,19 @@ Run on the workbook of 2026, the maker gives the counts of the converted bundle 
 row for row. That bundle calls a Briefwahlbezirk `wbz`, the nine new ones `bwbz`, because
 until 2001 a Briefwahlbezirk can carry the number of a Wahlbezirk.
 
+The seats of these nine elections are typed in from the final reports of the
+Landeswahlleiter and stand in `official/README.md`, with the report and the page they
+were read on. The report itself is kept in `official/` for 1999, 2016, 2021 and 2023,
+whose imprints allow passing it on (reprint with the source named, or CC BY 3.0 DE). For
+1990 and 1995 the imprint states no terms, for 2001 and 2006 it asks for consent before
+electronic distribution, and for 2011 it allows extracts only; those folders name the
+report, its address and its checksum.
+
 ```bash
 uv sync
 uv run python makers/convert_schema3.py <old archive> <old golden tests>
 uv run python makers/de_mv_landtag.py <folder with the published files>
-uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks>
+uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks and reports>
 uv run python makers/de_st_landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
 ```
 

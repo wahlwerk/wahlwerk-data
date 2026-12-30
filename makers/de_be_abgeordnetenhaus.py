@@ -1,7 +1,8 @@
 """Elections to the Abgeordnetenhaus von Berlin: the published workbooks as bundles.
 
 Run it with ``uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks>``,
-or with a year after the folder to build one election only.
+or with a year after the folder to build one election only. The folder holds the final
+reports of the Landeswahlleiter too (``Report``).
 
 The Amt für Statistik Berlin-Brandenburg publishes one workbook per election, with one
 line per Wahlbezirk, the smallest unit that is counted. The workbooks come in three
@@ -46,6 +47,9 @@ lines the workbook states for itself, that the vote columns of a line add up to 
 valid votes, that the two sheets describe the same Wahlbezirke with the same
 Wahlberechtigte and Wähler, and the totals of the Land in ``Release.published``, which
 are typed in from a second publication of the result.
+
+The seats each party won are typed in from the final reports and written to
+``official/README.md``, with the report itself where its imprint allows a copy.
 
 Parties that are not yet in ``parties/de/de.bund.json`` get a slug here (``PARTIES``).
 """
@@ -219,6 +223,24 @@ PARTIES = {
 
 
 @dataclass(frozen=True)
+class Report:
+    """The final report of the Landeswahlleiter on one election, a PDF."""
+
+    day: date  # the election it reports on
+    file: str
+    publisher: str
+    title: str
+    sha256: str
+    terms: str  # what the imprint says about passing the report on, in its words
+    is_kept: bool  # whether those terms allow a copy of the whole file in the archive
+
+    @property
+    def url(self) -> str:
+        """Where the report is published."""
+        return f"{REPORTS}/{self.file}"
+
+
+@dataclass(frozen=True)
 class Release:
     """The published workbook of one election and what the maker needs to know of it."""
 
@@ -232,6 +254,12 @@ class Release:
     candidacies: str | None = None  # the sheet that says who stood where
     published: dict[Key, int] = field(default_factory=dict)  # totals of the Land
     published_source: str = ""  # where ``published`` was read
+    report: Report | None = None  # the final report on this election
+    seats: dict[str, int] = field(default_factory=dict)  # party as the report names it -> seats
+    size_chamber: int = 0  # the seats in all, as published
+    seats_table: Report | None = None  # the report whose table the seats were read in
+    seats_page: int = 0  # the page of that table
+    seats_note: str = ""  # what else the reports say about the seats
 
 
 def open_workbook(release: Release, path: Path) -> Any:
@@ -605,6 +633,74 @@ def check_published(release: Release, rows: list[TallyRow], where: Path) -> int:
     return len(release.published)
 
 
+def describe_report(report: Report, place: str = "here") -> str:
+    """One entry of the list of sources: the report, its address and whether it is kept."""
+    lines = [
+        f"- `{report.file}`: {report.publisher}, *{report.title}*,",
+        f"  <{report.url}>, retrieved {RETRIEVED.isoformat()}, SHA-256",
+        f"  `{report.sha256}`.",
+    ]
+    terms = f"The imprint says: *{report.terms}*" if report.terms else TERMS_MISSING
+    if report.is_kept:
+        lines.append(f"  The file is kept {place}, unchanged. {terms}")
+    else:
+        lines.append(
+            "  The file is not kept in the archive; the checksum is of the file as retrieved. "
+            + terms
+        )
+    return "\n".join(lines)
+
+
+def write_official(release: Release, folder: Path, target: Path) -> None:
+    """Write ``official/``: the published seats and the final report they belong to.
+
+    The report is copied byte for byte where its imprint allows that. Where it does
+    not, the folder names the report, its address and its checksum only.
+
+    Raises
+    ------
+    InputError
+        If a release has no report or no seats, if the report in ``folder`` is not the
+        one on record, or if the seats do not add up to the published size.
+    """
+    report, table = release.report, release.seats_table
+    if report is None or table is None or not release.seats:
+        raise InputError(f"{release.day}: no report or no published seats on record")
+    if sum(release.seats.values()) != release.size_chamber:
+        raise InputError(
+            f"{release.day}: the seats add up to {sum(release.seats.values())}, "
+            f"the report says {release.size_chamber}"
+        )
+    path = folder / report.file
+    found = hashlib.sha256(path.read_bytes()).hexdigest()
+    if found != report.sha256:
+        raise InputError(f"{path}: checksum {found} is not the one on record, {report.sha256}")
+    official = target / "official"
+    official.mkdir()
+    if report.is_kept:
+        shutil.copyfile(path, official / report.file)
+    sources = [describe_report(report)]
+    if table != report:
+        # the seats were read in a later report, which is kept in its own bundle
+        sources.append(describe_report(table, f"in `../../{table.day.isoformat()}/official/`"))
+    parties = ", ".join(f"{party} {number}" for party, number in release.seats.items())
+    text = [
+        "# Published result",
+        "",
+        "## Sources",
+        "",
+        *sources,
+        "",
+        "## Seats",
+        "",
+        f"{parties}; {release.size_chamber} seats. Read in Tab. 4.8, *Mandate der Parteien im",
+        f"Abgeordnetenhaus von Berlin*, page {release.seats_page} of `{table.file}`.",
+    ]
+    if release.seats_note:
+        text += ["", release.seats_note]
+    (official / "README.md").write_text("\n".join(text) + "\n", encoding="utf-8")
+
+
 def make(release: Release, folder: Path, archive: Path) -> None:
     """Read the workbook in ``folder``, check it and write the bundle."""
     path = folder / release.file
@@ -677,6 +773,7 @@ def make(release: Release, folder: Path, archive: Path) -> None:
     write_bundle(bundle, target)
     (target / "as_found").mkdir()
     shutil.copyfile(path, target / "as_found" / release.file)
+    write_official(release, folder, target)
     back = read_bundle(target)
     if back.tally.rows != bundle.tally.rows or back.options != bundle.options:
         raise InputError(f"{target}: the bundle does not read back as written")
@@ -718,9 +815,149 @@ def land_totals(
     return totals
 
 
+# what the README says where an imprint is silent on passing the report on
+TERMS_MISSING = "The imprint states no terms for passing the report on."
+TERMS_2001 = (
+    "Für nichtgewerbliche Zwecke sind Vervielfältigung und unentgeltliche Verbreitung, auch "
+    "auszugsweise, mit Quellenangabe gestattet. Die Verbreitung, auch auszugsweise, über "
+    "elektronische Systeme/Datenträger bedarf der vorherigen Zustimmung. Alle übrigen Rechte "
+    "bleiben vorbehalten."
+)
+TERMS_CC = (
+    "Dieses Werk ist unter einer Creative Commons Lizenz vom Typ Namensnennung 3.0 "
+    f"Deutschland zugänglich. Um eine Kopie dieser Lizenz einzusehen, konsultieren Sie {LICENCE_URL}"
+)
+LANDESAMT = "Der Landeswahlleiter Berlin, Statistisches Landesamt Berlin"
+AMT = "Amt für Statistik Berlin-Brandenburg"
+
+# The final reports. Tab. 4.8 of the one on 2023 lists the seats of every election since
+# 1990 but 2021, which the report on 2021 has. A whole file is kept only where the imprint allows passing it on:
+# not where it is silent, asks for consent before electronic distribution (2001, 2006)
+# or allows extracts only (2011).
+REPORT_1990 = Report(
+    day=date(1990, 12, 2),
+    file="landeswahlleiter_bt_1990_bea.pdf",
+    publisher=LANDESAMT,
+    title="Wahlen '90 in Berlin. Amtliches Endergebnis (geänderte Fassung vom 25. Mai 2020)",
+    sha256="25afd717b45790155025b63336340d905574a122286d71a7a431f9344c9ad54a",
+    terms="",
+    is_kept=False,
+)
+REPORT_1995 = Report(
+    day=date(1995, 10, 22),
+    file="landeswahlleiter_ah_bvv_4j-95_bea.pdf",
+    publisher=LANDESAMT,
+    title=(
+        "Wahlen im Oktober 95. Abgeordnetenhaus, Bezirksverordnetenversammlungen. "
+        "Endgültiges Ergebnis (geänderte Fassung vom 18.05.2020)"
+    ),
+    sha256="4174d300a215758551d0fa64bd97512bc6fa6c1c5d727dd0ef84969e8b550908",
+    terms="",
+    is_kept=False,
+)
+REPORT_1999 = Report(
+    day=date(1999, 10, 10),
+    file="landeswahlleiterbericht_ah1999.pdf",
+    publisher=LANDESAMT,
+    title=(
+        "Wahlen in Berlin am 10. Oktober 1999. Abgeordnetenhaus, "
+        "Bezirksverordnetenversammlungen. Endgültiges Ergebnis (geänderte Fassung vom 17.04.2020)"
+    ),
+    sha256="e3008153891a7d5f612f6b6e649b11bfb7e4a7e2b72cb82f08680de78485ab08",
+    terms="Nachdruck, auch auszugsweise, mit Quellenangabe „Der Landeswahlleiter Berlin“ gestattet.",
+    is_kept=True,
+)
+REPORT_2001 = Report(
+    day=date(2001, 10, 21),
+    file="landeswahlleiterbericht_ah2001.pdf",
+    publisher=LANDESAMT,
+    title=(
+        "Wahlen in Berlin am 21. Oktober 2001. Abgeordnetenhaus, "
+        "Bezirksverordnetenversammlungen. Endgültiges Ergebnis"
+    ),
+    sha256="d3ece28947283b1779d335b0786be9dfcd1b1b0fe56755bf84fb909c743ff322",
+    terms=TERMS_2001,
+    is_kept=False,
+)
+REPORT_2006 = Report(
+    day=date(2006, 9, 17),
+    file="landeswahlleiterbericht_ah06.pdf",
+    publisher=LANDESAMT,
+    title=(
+        "Wahlen in Berlin am 17. September 2006. Abgeordnetenhaus, "
+        "Bezirksverordnetenversammlungen. Endgültiges Ergebnis (geänderte Fassung vom 14.04.2020)"
+    ),
+    sha256="9e8d6a7d59947b7f934f3ce6299a770f5bd35c349ffb0e1940a93b5bdee4f74f",
+    terms=TERMS_2001,
+    is_kept=False,
+)
+REPORT_2011 = Report(
+    day=date(2011, 9, 18),
+    file="sb_b7-2-3-j05-11_be.pdf",
+    publisher=AMT,
+    title=(
+        "Wahlen in Berlin am 18. September 2011. Bericht der Landeswahlleiterin, zugleich "
+        "Statistischer Bericht B VII 2-3, 5j/11. Endgültiges Ergebnis "
+        "(geänderte Fassung vom 07.04.2020)"
+    ),
+    sha256="d919dd276e8b1bdc1b493169f101f38183b8574947e1c91410ec5a4ec8bb19d8",
+    terms="Auszugsweise Vervielfältigung und Verbreitung mit Quellenangabe gestattet.",
+    is_kept=False,
+)
+REPORT_2016 = Report(
+    day=date(2016, 9, 18),
+    file="sb_b07-02-03_2016j05_be-1.pdf",
+    publisher=AMT,
+    title=(
+        "Wahlen in Berlin am 18. September 2016. Bericht der Landeswahlleiterin, zugleich "
+        "Statistischer Bericht B VII 2-3, 5j/16. Endgültiges Ergebnis"
+    ),
+    sha256="9b778bb3c55810c668127d62dce514ad9474721c61c96e82fb317e988a0bd0cf",
+    terms=TERMS_CC,
+    is_kept=True,
+)
+REPORT_2021 = Report(
+    day=date(2021, 9, 26),
+    file="sb_b07-02-03_2021j05_be_ah_bvv-2.pdf",
+    publisher=AMT,
+    title=(
+        "Wahlen in Berlin am 26. September 2021. Bericht der Landeswahlleiterin, zugleich "
+        "Statistischer Bericht B VII 2-3, 5j/21. Endgültiges Ergebnis "
+        "(geänderte Fassung vom 28.04.2022)"
+    ),
+    sha256="f95170ef113bf2e109450208700378d49b30bf456154be702aa9c1e442e0efa9",
+    terms=TERMS_CC,
+    is_kept=True,
+)
+REPORT_2023 = Report(
+    day=date(2023, 2, 12),
+    file="sb_b07-02-03_2023j05_be_79a.pdf",
+    publisher=AMT,
+    title=(
+        "Wahlen in Berlin 2023. Wiederholungswahl am 12. Februar 2023. Bericht des "
+        "Landeswahlleiters, zugleich Statistischer Bericht B VII 2-3, 5j/23. Endgültiges "
+        "Ergebnis (geänderte Fassung vom 01.06.2023)"
+    ),
+    sha256="d30343d2e7dfb4c4b12d5fe356c5b66ebbbd4c41f70c51e3c6fc66231615b335",
+    terms=TERMS_CC,
+    is_kept=True,
+)
+
 RELEASES = (
     Release(
         day=date(1990, 12, 2),
+        report=REPORT_1990,
+        seats={"SPD": 76, "CDU": 101, "GRÜNE": 23, "PDS": 23, "FDP": 18},
+        size_chamber=241,
+        seats_table=REPORT_2023,
+        seats_page=106,
+        seats_note=(
+            "Tab. 1.2 of the report on 1990 (page 12) splits them: 200 seats from the\n"
+            "Zweitstimmen (SPD 63, CDU 84, PDS 19, GAL 10, B 90 9, FDP 15), Überhang SPD 13\n"
+            "and CDU 4, with 120 Direktmandate in all (SPD 37, CDU 71, PDS 12),\n"
+            "Ausgleichsmandate CDU 13, PDS 4, GAL 2, B 90 2, FDP 3. The 23 seats of GRÜNE are\n"
+            "12 of GAL (Grüne/AL) and 11 of B 90 (Bündnis 90/Grüne/UFV), two lists in the tally."
+        ),
         file="DL_BE_AH1990.xlsx",
         url=f"{DOWNLOADS}/76fda02de8ccb9ca/691826c8aa39/DL_BE_AH1990.xlsx",
         retrieved=RETRIEVED,
@@ -749,6 +986,11 @@ RELEASES = (
     ),
     Release(
         day=date(1995, 10, 22),
+        report=REPORT_1995,
+        seats={"SPD": 55, "CDU": 87, "GRÜNE": 30, "PDS": 34},
+        size_chamber=206,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AB1995.xlsx",
         url=f"{DOWNLOADS}/c863dafb3cdb1d3d/1b1c0437df75/DL_BE_AB1995.xlsx",
         retrieved=RETRIEVED,
@@ -782,6 +1024,11 @@ RELEASES = (
     ),
     Release(
         day=date(1999, 10, 10),
+        report=REPORT_1999,
+        seats={"SPD": 42, "CDU": 76, "GRÜNE": 18, "PDS": 33},
+        size_chamber=169,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AB1999.xlsx",
         url=f"{DOWNLOADS}/df9a67896a79bebc/f62e32379f1e/DL_BE_AB1999.xlsx",
         retrieved=RETRIEVED,
@@ -813,6 +1060,11 @@ RELEASES = (
     ),
     Release(
         day=date(2001, 10, 21),
+        report=REPORT_2001,
+        seats={"SPD": 44, "CDU": 35, "GRÜNE": 14, "PDS": 33, "FDP": 15},
+        size_chamber=141,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AB2001.xlsx",
         url=f"{DOWNLOADS}/908b142cb62c39f7/c0729b1457ec/DL_BE_AB2001.xlsx",
         retrieved=RETRIEVED,
@@ -844,6 +1096,11 @@ RELEASES = (
     ),
     Release(
         day=date(2006, 9, 17),
+        report=REPORT_2006,
+        seats={"SPD": 53, "CDU": 37, "GRÜNE": 23, "DIE LINKE": 23, "FDP": 13},
+        size_chamber=149,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AB2006.xlsx",
         url=f"{DOWNLOADS}/f0eff065eb995701/7b6b51288e80/DL_BE_AB2006.xlsx",
         retrieved=RETRIEVED,
@@ -878,6 +1135,11 @@ RELEASES = (
     ),
     Release(
         day=date(2011, 9, 18),
+        report=REPORT_2011,
+        seats={"SPD": 47, "CDU": 39, "GRÜNE": 29, "DIE LINKE": 19, "PIRATEN": 15},
+        size_chamber=149,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AB2011.xlsx",
         url=f"{DOWNLOADS}/d9502c352fcd146a/fbe7434dddd2/DL_BE_AB2011.xlsx",
         retrieved=RETRIEVED,
@@ -910,6 +1172,11 @@ RELEASES = (
     ),
     Release(
         day=date(2016, 9, 18),
+        report=REPORT_2016,
+        seats={"SPD": 38, "CDU": 31, "GRÜNE": 27, "DIE LINKE": 27, "FDP": 12, "AfD": 25},
+        size_chamber=160,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_EE_WB_AH2016.xlsx",
         url=f"{DOWNLOADS}/9a30c44fd09550bd/08c09bad46f6/DL_BE_EE_WB_AH2016.xlsx",
         retrieved=RETRIEVED,
@@ -942,6 +1209,11 @@ RELEASES = (
     ),
     Release(
         day=date(2021, 9, 26),
+        report=REPORT_2021,
+        seats={"SPD": 36, "CDU": 30, "GRÜNE": 32, "DIE LINKE": 24, "FDP": 12, "AfD": 13},
+        size_chamber=147,
+        seats_table=REPORT_2021,
+        seats_page=107,
         file="DL_BE_AGHBVV2021.xlsx",
         url=f"{DOWNLOADS}/641b9780548f801f/c1f241717b0f/DL_BE_AGHBVV2021.xlsx",
         retrieved=RETRIEVED,
@@ -989,6 +1261,11 @@ RELEASES = (
     ),
     Release(
         day=date(2023, 2, 12),
+        report=REPORT_2023,
+        seats={"SPD": 34, "CDU": 52, "GRÜNE": 34, "DIE LINKE": 22, "AfD": 17},
+        size_chamber=159,
+        seats_table=REPORT_2023,
+        seats_page=106,
         file="DL_BE_AGHBVV2023.xlsx",
         url=f"{DOWNLOADS}/c6fffa8361dd1404/a8cc1bc593d9/DL_BE_AGHBVV2023.xlsx",
         retrieved=RETRIEVED,
