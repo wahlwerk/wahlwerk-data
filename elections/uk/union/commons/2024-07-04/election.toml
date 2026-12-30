@@ -4,7 +4,7 @@ date = 2024-07-04
 kinds = ["eligible", "invalid", "votes"]
 sections = ["vote"]
 channels = []
-hierarchies = ["electoral"]
+hierarchies = ["electoral", "regional"]
 
 [source]
 publisher = "House of Commons Library"

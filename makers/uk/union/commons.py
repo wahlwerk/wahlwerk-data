@@ -11,7 +11,11 @@ bundle, the second is used to check it and is kept as the published result.
 What the bundle says about a line:
 
 - A constituency is a unit ``uk.pcon.<code>``, with the code of the Office for National
-  Statistics as published. It lies in one of the four countries, and they in ``uk``.
+  Statistics as published. It lies in one of the four countries, and they in ``uk``
+  (hierarchy ``electoral``).
+- The hierarchy ``regional`` groups the constituencies into the twelve regions that
+  statistics of the United Kingdom use: the nine regions of England, ``uk.rgn.<code>``, and
+  Scotland, Wales and Northern Ireland, each as one region under the unit it has as a country.
 - A candidate of a party is the option of that party: no party has two candidates in one
   constituency, which the maker checks. A candidate of two parties (Labour and Co-operative)
   counts for the main one, as in the published sums.
@@ -20,7 +24,8 @@ What the bundle says about a line:
 - Votes are not published by the way they were cast, so no row has a channel. How many
   voted is not published either: only the valid and the invalid votes.
 
-The parties of all elections are written to ``parties/uk/uk.union.json``.
+The parties of all elections are written to ``parties/uk/uk.union.json``, and the names of
+the countries, the regions and the constituencies to ``places/uk/uk.union.json``.
 """
 
 from __future__ import annotations
@@ -65,6 +70,8 @@ COLUMNS = (
     "Total valid votes in general election",
     "Total invalid votes in general election",
     "Country name",
+    "English region name",
+    "English region geographic code",
     "Constituency name",
     "Constituency geographic code",
     "Electorate",
@@ -130,6 +137,17 @@ def get_unit(line: Line) -> str:
     return f"uk.pcon.{line['Constituency geographic code']}"
 
 
+def get_region(line: Line, path: Path) -> str:
+    """The unit of the region of a line: a region of England, or the country itself."""
+    code = line["English region geographic code"]
+    if (line["Country name"] == "England") != bool(code):
+        raise InputError(
+            f"{path}: {line['Constituency name']}: a constituency of England has a region, "
+            "and no other one"
+        )
+    return f"uk.rgn.{code}" if code else COUNTRIES[line["Country name"]]
+
+
 def get_option(line: Line, path: Path) -> tuple[str, str | None]:
     """The option a candidate is, and the party behind it."""
     is_speaker = line["Candidate is standing as Commons Speaker"] == "true"
@@ -171,6 +189,7 @@ def make_bundle(release: Release, lines: list[Line], path: Path) -> Bundle:
     options: dict[str, str | None] = {}
     units: dict[str, tuple[str, str | None]] = {"uk": ("union", None)}
     units.update({unit: ("country", "uk") for unit in COUNTRIES.values()})
+    regions: dict[str, tuple[str, str | None]] = {"uk": ("union", None)}
     valid: Counter[str] = Counter()
     first: dict[str, Line] = {}
     for line in lines:
@@ -179,6 +198,8 @@ def make_bundle(release: Release, lines: list[Line], path: Path) -> Bundle:
         if unit not in first:
             first[unit] = line
             units[unit] = ("constituency", COUNTRIES[line["Country name"]])
+            regions[get_region(line, path)] = ("region", "uk")
+            regions[unit] = ("constituency", get_region(line, path))
             rows.append(
                 TallyRow(unit, "eligible", None, None, None, count(line, "Electorate", path))
             )
@@ -215,7 +236,10 @@ def make_bundle(release: Release, lines: list[Line], path: Path) -> Bundle:
         channels=(),
         tally=tally,
         options=options,
-        hierarchies={"electoral": Hierarchy("electoral", units)},
+        hierarchies={
+            "electoral": Hierarchy("electoral", units),
+            "regional": Hierarchy("regional", regions),
+        },
         source={
             "publisher": PUBLISHER,
             "title": f"UK general election on {release.day:%d %B %Y}: candidate-level result data",
@@ -261,10 +285,13 @@ def check_parties(release: Release, bundle: Bundle, lines: list[Line], folder: P
     return len(published)
 
 
-def make(release: Release, folder: Path, archive: Path) -> dict[str, dict[str, str]]:
+def make(
+    release: Release, folder: Path, archive: Path
+) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
     """Read the published files in ``folder``, check them and write the bundle.
 
-    Returns the parties of the election, by slug, with their name and its short form.
+    Returns the parties of the election, by slug, with their name and its short form, and
+    the name of every unit.
     """
     path = folder / CANDIDACIES
     lines = read_lines(release, path, COLUMNS)
@@ -302,7 +329,39 @@ def make(release: Release, folder: Path, archive: Path) -> dict[str, dict[str, s
             entry = {"name": line["Main party name"], "short_name": line["Main party abbreviation"]}
             if names.setdefault(slug(line["Main party name"]), entry) != entry:
                 raise InputError(f"{path}: {line['Main party name']}: two short names")
-    return names
+    places = {"uk": "United Kingdom", **{unit: name for name, unit in COUNTRIES.items()}}
+    for line in lines:
+        places[get_unit(line)] = line["Constituency name"]
+        if line["English region name"]:
+            places[get_region(line, path)] = line["English region name"]
+    return names, places
+
+
+def write_places(periods: list[tuple[date, dict[str, str]]], archive: Path) -> None:
+    """Write the names of the units, one list per set of constituencies.
+
+    An election whose units and names are those of the one before it starts no new list.
+    """
+    kept: list[dict[str, object]] = []
+    for day, units in periods:
+        if not kept or kept[-1]["units"] != units:
+            kept.append({"first_election": day.isoformat(), "units": units})
+    record = {
+        "schema": 1,
+        "name": "uk.union",
+        "description": (
+            "The countries, regions and constituencies of the United Kingdom by unit id. "
+            "Each set of constituencies has its own list."
+        ),
+        "source": (
+            f"The names in {CANDIDACIES} of each election in elections/uk/union/commons/, as_found."
+        ),
+        "periods": kept,
+    }
+    target = archive / "places" / "uk" / "uk.union.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(record, ensure_ascii=False, indent=2) + "\n"
+    target.write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_parties(parties: dict[str, dict[str, str]], archive: Path) -> None:
@@ -376,8 +435,12 @@ RELEASES = (
 if __name__ == "__main__":
     downloads, archive = Path(sys.argv[1]), Path(__file__).resolve().parents[3]
     parties: dict[str, dict[str, str]] = {}
+    periods: list[tuple[date, dict[str, str]]] = []
     for release in RELEASES:
-        for party, entry in make(release, downloads / release.day.isoformat(), archive).items():
+        found, places = make(release, downloads / release.day.isoformat(), archive)
+        periods.append((release.day, dict(sorted(places.items()))))
+        for party, entry in found.items():
             if parties.setdefault(party, entry) != entry:
                 raise InputError(f"the party {party!r} has two names: {parties[party]}, {entry}")
     write_parties(parties, archive)
+    write_places(periods, archive)

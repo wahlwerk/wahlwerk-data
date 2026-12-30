@@ -4,7 +4,7 @@ date = 2017-06-08
 kinds = ["eligible", "invalid", "votes"]
 sections = ["vote"]
 channels = []
-hierarchies = ["electoral"]
+hierarchies = ["electoral", "regional"]
 
 [source]
 publisher = "House of Commons Library"

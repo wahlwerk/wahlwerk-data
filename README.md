@@ -125,6 +125,10 @@ uv run python makers/de/st/landtag_2021_term.py <list of candidates.pdf> <113stz
 ## Places
 
 `places/de/de.be.json` names the Bezirke of Berlin, before and since the reform of 2001.
+`places/uk/uk.union.json` names the countries, the regions and the constituencies of the
+United Kingdom, those of 2010 to 2019 and those of 2024. The bundles of the House of Commons
+have two hierarchies: `electoral` groups the constituencies by country, `regional` by the
+twelve regions, which are the nine regions of England, Scotland, Wales and Northern Ireland.
 
 ## Licence
 
