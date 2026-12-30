@@ -1,12 +1,17 @@
-"""The election of the Bundeskanzler after each election to the Bundestag, as divisions.
+"""Every election of a Bundeskanzler by the Bundestag from 1949 to 2025, as divisions.
 
 Run it with ``uv run python makers/de/bund/bundeskanzler.py``. It needs no file: the counts
 are typed in below from the Datenhandbuch of the Bundestag, each with the page it was read
 on, and the maker checks that they add up before it writes anything.
 
-- A record is the first election of a Bundeskanzler after an election to the Bundestag
-  (Art. 63 GG). The four elections in the middle of a term (1963, 1966, 1974, 1982) are in
-  the same chapter of the source and are not recorded here.
+- 21 records are the first election of a Bundeskanzler after an election to the Bundestag,
+  and three (1963, 1966, 1974) the election of a successor in the middle of a term. All of
+  them follow Art. 63 GG and have the matter ``election-of-head-of-government``.
+- The record of 1 October 1982 is the constructive vote of no confidence of Art. 67 GG: the
+  Bundestag elects a successor on the proposal of its Fraktionen and so removes the
+  Bundeskanzler in office. So is the record of 27 April 1972, in which the proposed
+  successor fell two votes short. Both have a matter of their own,
+  ``constructive-vote-of-no-confidence``, and a folder that ends in ``-misstrauensvotum``.
 - The vote is secret, so a ballot is on record as counts: ``yes``, ``no`` and ``abstain``.
   A count the source does not list is left out; a ``0`` it lists is written.
 - Invalid papers are no option. They stand in the note of the source, with the votes cast
@@ -27,14 +32,24 @@ from wahlwerk.io import get_folder, read_division, write_division
 from wahlwerk.model import Division
 
 BODY = "de.bund.bundestag"
-MATTER = "election-of-head-of-government"
+MATTER = "election-of-head-of-government"  # Art. 63 GG
+MATTER_SUCCESSOR = "constructive-vote-of-no-confidence"  # Art. 67 GG
 RETRIEVED = date(2026, 12, 30)
 LICENCE = "not stated; the counts are facts taken from the text, the file is not kept"
 
 
+# how the folder of a record ends, by its matter
+ENDINGS = {MATTER: "bundeskanzler", MATTER_SUCCESSOR: "misstrauensvotum"}
+# what the record is about, by its matter
+SUBJECTS = {
+    MATTER: "Wahl des Bundeskanzlers: {proposed}",
+    MATTER_SUCCESSOR: "Konstruktives Misstrauensvotum, Wahl eines Nachfolgers: {proposed}",
+}
+
+
 @dataclass(frozen=True)
 class Source:
-    """One of the two editions of the Datenhandbuch the counts were read in."""
+    """A chapter of one of the two editions of the Datenhandbuch the counts were read in."""
 
     title: str
     url: str
@@ -50,6 +65,15 @@ BOOK = Source(
     url="https://www.bundestag.de/resource/blob/283210/datenhandbuch_1949_1999.zip",
     sha256="ba40c6ad0bbdbcd28eaef1c5d45ae1d1369867adf7dd498acaac7fa047656eca",
     read_in="49-99/Gesamt.pdf in the archive",
+)
+BOOK_VOTES = Source(
+    title=(
+        "Datenhandbuch zur Geschichte des Deutschen Bundestages 1949 bis 1999, "
+        "Kapitel 6.14 Konstruktives Mißtrauensvotum"
+    ),
+    url=BOOK.url,
+    sha256=BOOK.sha256,
+    read_in=BOOK.read_in,
 )
 CHAPTER = Source(
     title=(
@@ -84,11 +108,15 @@ class Election:
 
     day: date
     sitting: int  # the sitting of the Bundestag in that term
-    proposed: str  # the person the Bundespräsident proposed, as the source writes it
+    proposed: str  # the person proposed, as the source writes it
     needed: int  # the votes of the majority of the members, as the source gives it
     source: Source
     page: str
     ballots: tuple[Ballot, ...]
+    matter: str = MATTER
+    # who proposed the person, where it was not the Bundespräsident
+    proposed_by: str = ""
+    is_elected: bool = True  # whether the last ballot reached the votes needed
 
 
 ELECTIONS = (
@@ -109,16 +137,33 @@ ELECTIONS = (
         (Ballot(490, 258, 206, 26, None, (19, 8, 10, 1)),),
     ),
     Election(
+        date(1963, 10, 16), 87, "Prof. Dr. Ludwig Erhard", 250, BOOK, "p. 1020",
+        (Ballot(484, 279, 180, 24, 1, (20, 6, 12, 2)),),
+    ),
+    Election(
         date(1965, 10, 20), 2, "Prof. Dr. Ludwig Erhard", 249, BOOK, "p. 1021",
         (Ballot(487, 272, 200, 15, None, (22, 6, 15, 1)),),
+    ),
+    Election(
+        date(1966, 12, 1), 77, "Dr. h. c. Kurt Georg Kiesinger", 249, BOOK, "p. 1021",
+        (Ballot(473, 340, 109, 23, 1, (22, 16, 3, 3)),),
     ),
     Election(
         date(1969, 10, 21), 2, "Willy Brandt", 249, BOOK, "p. 1021",
         (Ballot(495, 251, 235, 5, 4, (22, 14, 8, 0)),),
     ),
     Election(
+        date(1972, 4, 27), 183, "Dr. Rainer Barzel", 249, BOOK_VOTES, "p. 1231",
+        (Ballot(260, 247, 10, 3, None, (11, 10, 1, 0)),),
+        MATTER_SUCCESSOR, "the Fraktion of CDU/CSU (Drs. VI/3380)", is_elected=False,
+    ),
+    Election(
         date(1972, 12, 14), 2, "Willy Brandt", 249, BOOK, "p. 1022",
         (Ballot(493, 269, 223, 0, 1, (22, 13, 9, 0)),),
+    ),
+    Election(
+        date(1974, 5, 16), 97, "Helmut Schmidt", 249, BOOK, "p. 1022",
+        (Ballot(492, 267, 225, 0, None, (22, 13, 9, 0)),),
     ),
     Election(
         date(1976, 12, 15), 2, "Helmut Schmidt", 249, BOOK, "p. 1022",
@@ -127,6 +172,11 @@ ELECTIONS = (
     Election(
         date(1980, 11, 5), 2, "Helmut Schmidt", 249, BOOK, "p. 1023",
         (Ballot(491, 266, 222, 2, 1, (22, 11, 11, 0)),),
+    ),
+    Election(
+        date(1982, 10, 1), 118, "Dr. Helmut Kohl", 249, BOOK, "p. 1023",
+        (Ballot(495, 256, 235, 4, None, (21, 11, 10, 0)),),
+        MATTER_SUCCESSOR, "the Fraktionen of CDU/CSU and FDP (Drs. 9/2004)",
     ),
     Election(
         date(1983, 3, 29), 2, "Helmut Kohl", 250, BOOK, "p. 1023",
@@ -183,7 +233,8 @@ def check(election: Election) -> None:
     """Refuse an election whose typed counts do not add up.
 
     In every ballot the counts add up to the votes cast, also those of the members for
-    Berlin. The last ballot reaches the votes needed, and no earlier one does.
+    Berlin. The last ballot reaches the votes needed, unless the election failed, and no
+    earlier one does.
 
     Raises
     ------
@@ -197,14 +248,16 @@ def check(election: Election) -> None:
             raise InputError(f"{where}: the counts add up to {counted}, not {ballot.cast}")
         if ballot.berlin is not None and sum(ballot.berlin[1:]) != ballot.berlin[0]:
             raise InputError(f"{where}: the counts of the members for Berlin do not add up")
-        is_last = number == len(election.ballots)
-        if (ballot.yes >= election.needed) != is_last:
+        is_deciding = number == len(election.ballots) and election.is_elected
+        if (ballot.yes >= election.needed) != is_deciding:
             raise InputError(f"{where}: {ballot.yes} votes, {election.needed} needed")
 
 
 def get_note(election: Election) -> str:
     """What the source says beside the counts: papers cast, invalid ones, votes needed."""
     parts = [f"{election.sitting}. Sitzung, {election.page}."]
+    if election.proposed_by:
+        parts.append(f"Proposed by {election.proposed_by}.")
     for number, ballot in enumerate(election.ballots, start=1):
         invalid = (
             "invalid ones not listed" if ballot.invalid is None else f"{ballot.invalid} invalid"
@@ -234,15 +287,16 @@ def make(election: Election, archive: Path) -> Path:
     division = Division(
         body=BODY,
         day=election.day,
-        matter=MATTER,
-        subject=f"Wahl des Bundeskanzlers: {election.proposed}",
+        matter=election.matter,
+        subject=SUBJECTS[election.matter].format(proposed=election.proposed),
         options=("yes", "no", "abstain"),
         candidates=("yes",),
         ballots=ballots,
         is_secret=True,
     )
     source = election.source
-    target = archive / "divisions" / get_folder(BODY) / f"{election.day.isoformat()}-bundeskanzler"
+    name = f"{election.day.isoformat()}-{ENDINGS[election.matter]}"
+    target = archive / "divisions" / get_folder(BODY) / name
     if target.exists():
         shutil.rmtree(target)  # a record is written whole, never patched
     write_division(

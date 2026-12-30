@@ -67,7 +67,8 @@ chamber and the [law texts](laws/README.md) are sorted in the same way.
 | Folder | What it holds |
 | --- | --- |
 | `terms/de/st/landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, who could follow, and who was in which Fraktion from when. |
-| `divisions/de/bund/bundestag/<day>-bundeskanzler/` | The election of the Bundeskanzler after each of the 21 elections to the Bundestag, from 15 September 1949 to 6 May 2025. One ballot each, two in 2025. |
+| `divisions/de/bund/bundestag/<day>-bundeskanzler/` | Every election of a Bundeskanzler under Art. 63 GG, from 15 September 1949 to 6 May 2025: the 21 after an election to the Bundestag and the three in the middle of a term (1963, 1966, 1974). One ballot each, two in 2025. |
+| `divisions/de/bund/bundestag/<day>-misstrauensvotum/` | The two constructive votes of no confidence under Art. 67 GG: 27 April 1972, two votes short, and 1 October 1982, which elected a successor. |
 | `divisions/de/st/landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
 | `divisions/de/st/landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
 | `divisions/de/st/landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
@@ -156,7 +157,8 @@ The elections of the Bundeskanzler are typed in from the Datenhandbuch of the Bu
 1991 to 2025 from chapter 6.1 as it stood on 14 January 2026. The maker checks that the counts of
 every ballot add up to the votes cast. Invalid papers, the votes cast, the votes needed and the
 papers of the members for Berlin, who had no vote until 1990, stand in the note of each record.
-The four elections in the middle of a term (1963, 1966, 1974, 1982) are not recorded.
+The two votes under Art. 67 GG (1972, 1982) have the matter
+`constructive-vote-of-no-confidence`; the count of 1972 is from chapter 6.14 of the older edition.
 
 The seats of these nine elections are typed in from the final reports of the
 Landeswahlleiter and stand in `official/README.md`, with the report and the page they
