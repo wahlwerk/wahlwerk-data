@@ -1,0 +1,22 @@
+schema = 5
+body = "de.mv.landtag"
+date = 2002-09-22
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "administrative"]
+
+[source]
+publisher = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern"
+title = "Wahl zum Landtag von Mecklenburg-Vorpommern am 22. September 2002: endgültiges Ergebnis der Wahlbezirke"
+url = "https://www.laiv-mv.de/static/LAIV/Wahlen/Dateien/Dokumente/Landtagswahlen/Ergebnisseite/LW%202002%20L_Wahlbezirke.csv"
+licence = "keine Lizenz angegeben"
+attribution = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern; Datensatz: https://www.laiv-mv.de/static/LAIV/Wahlen/Dateien/Dokumente/Landtagswahlen/Ergebnisseite/LW%202002%20L_Wahlbezirke.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-09-27
+sha256 = "c4c6b350fc987eb9ea3ea253d43f2bbc5b0fc9fe01d0fd513688a0f234da8d1f"
+
+[build]
+maker = "makers/convert_schema3.py"
+made_from = "elections/de/landtag/mv/2002"
+made_on = 2026-12-30
+note = "Converted from the bundle of schema 3, not rebuilt from the published file."

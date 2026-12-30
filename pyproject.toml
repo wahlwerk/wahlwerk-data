@@ -1,0 +1,15 @@
+[project]
+name = "wahlwerk-data"
+version = "0.1.0"
+description = "The archive of wahlwerk and the makers of its bundles"
+requires-python = ">=3.10"
+dependencies = ["wahlwerk"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wahlwerk = { path = "../wahlwerk", editable = true }
+
+[tool.ruff]
+line-length = 100

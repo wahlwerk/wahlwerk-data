@@ -1,0 +1,22 @@
+schema = 5
+body = "de.mv.landtag"
+date = 2021-09-26
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "administrative"]
+
+[source]
+publisher = "Die Landeswahlleiterin Mecklenburg-Vorpommern"
+title = "Wahl zum Landtag von Mecklenburg-Vorpommern am 26. September 2021: endgültiges Ergebnis der Wahlbezirke (04.10.2021, 14:19:48 Uhr)"
+url = "https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2021/Ergebnisse/l_wahlbezirke.csv"
+licence = "keine Lizenz angegeben"
+attribution = "(c) Die Landeswahlleiterin Mecklenburg-Vorpommern; Datensatz: https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2021/Ergebnisse/l_wahlbezirke.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-09-27
+sha256 = "dc4db0acbd78fc750c8c5b553f6848af12622b99a60aa2fc3471d1d9cef1e23c"
+
+[build]
+maker = "makers/convert_schema3.py"
+made_from = "elections/de/landtag/mv/2021"
+made_on = 2026-12-30
+note = "Converted from the bundle of schema 3, not rebuilt from the published file."

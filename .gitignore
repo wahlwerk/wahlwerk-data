@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.log
+
+# Law files that may not be passed on stay on disk only (see their source.toml).
+laws/de.mv.lkwg.2011/as_found/

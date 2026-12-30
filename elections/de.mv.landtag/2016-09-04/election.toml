@@ -1,0 +1,22 @@
+schema = 5
+body = "de.mv.landtag"
+date = 2016-09-04
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "administrative"]
+
+[source]
+publisher = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern"
+title = "Wahl zum Landtag von Mecklenburg-Vorpommern am 4. September 2016: endgültiges Ergebnis der Wahlbezirke (09.09.2016, 10:44:53 Uhr)"
+url = "https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2016/Ergebnisseite/L_Wahlbezirke.csv"
+licence = "keine Lizenz angegeben"
+attribution = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern; Datensatz: https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2016/Ergebnisseite/L_Wahlbezirke.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-09-27
+sha256 = "e0abd1b86ca2b8539691387ae081529521692417f5d334492a72f4dd8db6b13c"
+
+[build]
+maker = "makers/convert_schema3.py"
+made_from = "elections/de/landtag/mv/2016"
+made_on = 2026-12-30
+note = "Converted from the bundle of schema 3, not rebuilt from the published file."

@@ -1,0 +1,22 @@
+schema = 5
+body = "de.mv.landtag"
+date = 2006-09-17
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "administrative"]
+
+[source]
+publisher = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern"
+title = "Wahl zum Landtag von Mecklenburg-Vorpommern am 17. September 2006: endgültiges Ergebnis der Wahlbezirke"
+url = "https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2006/Ergebnisse/L_Wahlbezirke.csv"
+licence = "keine Lizenz angegeben"
+attribution = "Landesamt für innere Verwaltung Mecklenburg-Vorpommern; Datensatz: https://www.laiv-mv.de/static/LAIV/Wahlen/2-Landtagswahlen/2006/Ergebnisse/L_Wahlbezirke.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-09-27
+sha256 = "8edd07ba15f02add5540fbc00da23a4747c521746c280eec4db71c2b5939c5e1"
+
+[build]
+maker = "makers/convert_schema3.py"
+made_from = "elections/de/landtag/mv/2006"
+made_on = 2026-12-30
+note = "Converted from the bundle of schema 3, not rebuilt from the published file."
