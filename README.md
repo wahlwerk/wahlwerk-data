@@ -45,7 +45,7 @@ chamber and the [law texts](laws/README.md) are sorted in the same way.
 | `divisions/de/st/landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
 | `divisions/de/st/landtag/2026-12-08-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
 
-The members and the vote by name are built by `makers/de_st_landtag_2021_term.py`. It
+The members and the vote by name are built by `makers/de/st/landtag_2021_term.py`. It
 compares the two: the record of the vote names exactly the 97 members the engine finds
 for that day. The Fraktionen have the sizes the Landtag reports for the beginning and the
 end of the term.
@@ -69,15 +69,18 @@ and row when it refuses something.
 
 ## How the bundles were made
 
+The makers are sorted like the archive, by country and Land: `makers/de/mv/landtag.py`
+builds the elections in `elections/de/mv/landtag/`.
+
 Eleven were converted on 2026-12-30 from the earlier format by
 `makers/convert_schema3.py`, which compared old and new count by count. They were not
 rebuilt from the published files. Mecklenburg-Vorpommern 2026 was built from the
-published final result by `makers/de_mv_landtag.py`, which checks the checksums of the
+published final result by `makers/de/mv/landtag.py`, which checks the checksums of the
 files and compares the bundle with every sum the publisher gives per Wahlkreis, per
 Gemeinde and for the Land. Each `election.toml` names its maker in `[build]`.
 
 The nine elections to the Abgeordnetenhaus von Berlin from 1990 to 2023 were built by
-`makers/de_be_abgeordnetenhaus.py` from the workbooks of the Amt für Statistik
+`makers/de/be/abgeordnetenhaus.py` from the workbooks of the Amt für Statistik
 Berlin-Brandenburg, which are kept in `as_found/`. The maker checks the checksum and the
 number of lines of each workbook and that every line adds up, and it compares the sums
 over the Land with the final report of the Landeswahlleiter. The workbooks write `0` both
@@ -98,9 +101,9 @@ report, its address and its checksum.
 ```bash
 uv sync
 uv run python makers/convert_schema3.py <old archive> <old golden tests>
-uv run python makers/de_mv_landtag.py <folder with the published files>
-uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks and reports>
-uv run python makers/de_st_landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
+uv run python makers/de/mv/landtag.py <folder with the published files>
+uv run python makers/de/be/abgeordnetenhaus.py <folder with the workbooks and reports>
+uv run python makers/de/st/landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
 ```
 
 ## Parties

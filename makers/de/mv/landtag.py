@@ -1,6 +1,6 @@
 """Landtag elections in Mecklenburg-Vorpommern: the published CSV files as a bundle.
 
-Run it with ``uv run python makers/de_mv_landtag.py <folder with the published files>``.
+Run it with ``uv run python makers/de/mv/landtag.py <folder with the published files>``.
 
 The Landeswahlleiter publishes ``l_wahlbezirke.csv``: cp1252, separated by semicolons,
 some lines of preamble, then per Wahlbezirk four lines, Erststimme ``1`` and Zweitstimme
@@ -92,7 +92,7 @@ def read_lines(release: Release, path: Path) -> list[Line]:
     for number, cells in enumerate(reader, start=starts[0] + 2):
         if len(cells) != len(header):
             raise InputError(f"{path}, line {number}: {len(cells)} cells, not {len(header)}")
-        line = dict(zip(header, cells))
+        line = dict(zip(header, cells, strict=True))
         if line["Ausgabe"] not in ("A", "P"):
             raise InputError(f"{path}, line {number}: Ausgabe is {line['Ausgabe']!r}")
         if line["Ausgabe"] == "A":
@@ -141,7 +141,7 @@ def paired(lines: list[Line], keys: tuple[str, ...], where: Path) -> Iterator[li
     """The lines two by two: the Erststimme and the Zweitstimme line of one area."""
     if len(lines) % 2:
         raise InputError(f"{where}: an odd number of lines")
-    for first, second in zip(lines[::2], lines[1::2]):
+    for first, second in zip(lines[::2], lines[1::2], strict=True):
         area = [first[key] for key in keys]
         if (first[SECTION], second[SECTION]) != ("1", "2") or area != [second[k] for k in keys]:
             raise InputError(f"{where}: {area} lacks its Erst- or Zweitstimme line")
@@ -151,6 +151,7 @@ def paired(lines: list[Line], keys: tuple[str, ...], where: Path) -> Iterator[li
 
 
 def is_brief(line: Line) -> bool:
+    """Whether a line is a Briefwahlbezirk, told by its number."""
     return int(line["Wahlbezirk"]) >= FIRST_BRIEF
 
 
@@ -184,8 +185,10 @@ def tally_rows(release: Release, lines: list[Line], where: Path) -> list[TallyRo
 
 
 def hierarchies(lines: list[Line], where: Path) -> dict[str, Hierarchy]:
-    """The electoral hierarchy (Land, Wahlkreis) and the administrative one
-    (Land, Kreis, Amt, Gemeinde), each down to the Wahlbezirke."""
+    """The electoral and the administrative hierarchy, each down to the Wahlbezirke.
+
+    The first is Land and Wahlkreis, the second Land, Kreis, Amt and Gemeinde.
+    """
     electoral: dict[str, tuple[str, str | None]] = {"de.mv": ("land", None)}
     admin: dict[str, tuple[str, str | None]] = {"de.mv": ("land", None)}
     for line in lines:
@@ -239,7 +242,9 @@ def check_sums(release: Release, bundle: Bundle, folder: Path) -> int:
             area = (field, pair[0][field])
             found = len(units[area]) if area in units else 0
             if {pair[0]["Wahlbezirke insg."], pair[0]["Erf. Wahlbezirke"]} != {str(found)}:
-                raise InputError(f"{path}: {area}: {found} Wahlbezirke found, another number published")
+                raise InputError(
+                    f"{path}: {area}: {found} Wahlbezirke found, another number published"
+                )
             alone = int(area[1]) if field == "Wahlkreis" and area[1] != LAND else None
             published: dict[Key, int] = {
                 ("eligible", None, None): count(pair[0], ELIGIBLE),
@@ -287,9 +292,13 @@ def make(release: Release, folder: Path, archive: Path) -> None:
             "retrieved": release.retrieved,
             "sha256": release.sha256[WAHLBEZIRKE],
         },
-        build={"maker": "makers/de_mv_landtag.py", "made_on": date.today()},
+        build={"maker": "makers/de/mv/landtag.py", "made_on": date.today()},
     )
     compared = check_sums(release, bundle, folder)
+    # every input is checked before the old bundle goes
+    mandate = folder / MANDATE
+    if hashlib.sha256(mandate.read_bytes()).hexdigest() != release.sha256[MANDATE]:
+        raise InputError(f"{mandate}: the checksum is not the one on record")
     target = archive / "elections" / get_folder(bundle.body) / release.day.isoformat()
     if target.exists():
         shutil.rmtree(target)  # a bundle is built whole, never patched
@@ -298,12 +307,9 @@ def make(release: Release, folder: Path, archive: Path) -> None:
     (target / "official").mkdir()
     for name in (WAHLBEZIRKE, WAHLKREISE, GEMEINDEN):
         shutil.copyfile(folder / name, target / "as_found" / name)
-    mandate = folder / MANDATE
-    if hashlib.sha256(mandate.read_bytes()).hexdigest() != release.sha256[MANDATE]:
-        raise InputError(f"{mandate}: the checksum is not the one on record")
     shutil.copyfile(mandate, target / "official" / MANDATE)
     (target / "official" / "README.md").write_text(
-        "# Published result\n\n" + release.official_note + "\n", encoding="utf-8"
+        "# Published result\n\n" + release.official_note + "\n", encoding="utf-8", newline="\n"
     )
     back = read_bundle(target)
     if back.tally.rows != bundle.tally.rows or back.options != bundle.options:
@@ -363,4 +369,4 @@ Y2026 = Release(
 )
 
 if __name__ == "__main__":
-    make(Y2026, Path(sys.argv[1]), Path(__file__).resolve().parents[1])
+    make(Y2026, Path(sys.argv[1]), Path(__file__).resolve().parents[3])

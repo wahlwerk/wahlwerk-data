@@ -1,6 +1,6 @@
 """The 8th Landtag of Sachsen-Anhalt, 2021 to 2026: its members, and a named vote.
 
-Run it with ``uv run python makers/de_st_landtag_2021_term.py <list.pdf> <113stzg.pdf>``.
+Run it with ``uv run python makers/de/st/landtag_2021_term.py <list.pdf> <113stzg.pdf>``.
 It needs ``pdftotext`` (Poppler).
 
 Two published files are read, and both are checked against their checksum:
@@ -41,7 +41,7 @@ DAY_ELECTION, DAY_FIRST_MET = date(2021, 6, 6), date(2021, 7, 6)
 DAY_NEXT_MET = date(2026, 10, 6)  # the 9th Landtag first met
 DAY_VOTE = date(2026, 5, 20)
 RETRIEVED = date(2026, 12, 30)
-ARCHIVE = Path(__file__).parents[1]
+ARCHIVE = Path(__file__).resolve().parents[3]
 
 SHA256 = {
     "list": "5cab6c920452badaf43fb5f30b07f519a3a651065b021c851b0e37418a997983",
@@ -268,7 +268,7 @@ def main() -> None:
             "8/5382, 8/6546, 8/6593, https://padoka.landtag.sachsen-anhalt.de/files/drs/wp8/drs/",
             "caucuses": "Landtag von Sachsen-Anhalt, Drs. 8/7461, section 5, "
             "https://padoka.landtag.sachsen-anhalt.de/files/drs/wp8/drs/d7461vun.pdf",
-            "maker": "makers/de_st_landtag_2021_term.py",
+            "maker": "makers/de/st/landtag_2021_term.py",
         },
         caucus_changes=compute_caucus_changes(chamber, seat_of),
     )
@@ -328,7 +328,7 @@ def main() -> None:
             "retrieved": RETRIEVED,
             "sha256": SHA256["record"],
             "note": "Pp. 178 to 180, by name. The 21 members who were not there are left out.",
-            "maker": "makers/de_st_landtag_2021_term.py",
+            "maker": "makers/de/st/landtag_2021_term.py",
         },
     )
 

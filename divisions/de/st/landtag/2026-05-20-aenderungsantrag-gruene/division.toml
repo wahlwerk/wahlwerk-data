@@ -15,4 +15,4 @@ licence = "not stated; the votes are facts taken from the text, the file is not 
 retrieved = 2026-12-30
 sha256 = "77d766d2cf0d979dcfd0492d53cd636c3a2a76fbf01efa849f1459634f5433b3"
 note = "Pp. 178 to 180, by name. The 21 members who were not there are left out."
-maker = "makers/de_st_landtag_2021_term.py"
+maker = "makers/de/st/landtag_2021_term.py"

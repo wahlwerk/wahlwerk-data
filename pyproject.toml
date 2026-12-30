@@ -16,3 +16,11 @@ wahlwerk = { path = "../wahlwerk", editable = true }
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+# the rules of the engine; a maker is a script and prints what it did
+select = ["E", "F", "I", "N", "D", "B", "UP", "BLE", "S110"]
+ignore = ["D105", "D107", "D401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"

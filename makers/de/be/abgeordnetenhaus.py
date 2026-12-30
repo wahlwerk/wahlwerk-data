@@ -1,6 +1,6 @@
 """Elections to the Abgeordnetenhaus von Berlin: the published workbooks as bundles.
 
-Run it with ``uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks>``,
+Run it with ``uv run python makers/de/be/abgeordnetenhaus.py <folder with the workbooks>``,
 or with a year after the folder to build one election only. The folder holds the final
 reports of the Landeswahlleiter too (``Report``).
 
@@ -318,7 +318,7 @@ def read_lines(workbook: Any, sheet: str, where: Path) -> tuple[list[str], list[
             continue
         if any(cell is not None for cell in row[len(names) :]):
             raise InputError(f"{where}, sheet {sheet}, row {number}: cells beyond the header")
-        lines.append(dict(zip(names, row)))
+        lines.append(dict(zip(names, row[: len(names)], strict=True)))
     return [name for name in names if name not in OTHER_COLUMNS], lines
 
 
@@ -331,14 +331,17 @@ def count(line: Line, column: str) -> int:
 
 
 def bezirk_of(line: Line) -> str:
+    """The unit id of the Bezirk of a line."""
     return f"de.be.bez.{int(line[BEZIRK]):02d}"
 
 
 def wahlkreis_of(line: Line) -> str:
+    """The unit id of the Wahlkreis of a line, numbered within its Bezirk."""
     return f"{bezirk_of(line)}.wk.{int(line[WAHLKREIS]):03d}"
 
 
 def is_brief(line: Line) -> bool:
+    """Whether a line is a Briefwahlbezirk."""
     if line[ART] not in IS_BRIEF:
         raise InputError(f"{ART} is {line[ART]!r}")
     return IS_BRIEF[line[ART]]
@@ -448,7 +451,7 @@ def tally_rows(
         if [unit_of(line) for line in lines] != [unit_of(line) for line in first]:
             raise InputError(f"{where}: the sheets do not list the same Wahlbezirke in one order")
         stood = options_by_area(release, section, columns, lines, where, listed)
-        for line, other in zip(lines, first):
+        for line, other in zip(lines, first, strict=True):
             unit = unit_of(line)
             if (line[ELIGIBLE], line[VOTERS]) != (other[ELIGIBLE], other[VOTERS]):
                 raise InputError(f"{where}: {unit}: the sheets differ in {ELIGIBLE} or {VOTERS}")
@@ -469,8 +472,11 @@ def tally_rows(
 
 
 def hierarchies(lines: list[Line], where: Path) -> dict[str, Hierarchy]:
-    """The electoral hierarchy (Land, Bezirk, Wahlkreis), the two halves of the city and
-    the Wahlkreise of the Bundestag, each down to the Wahlbezirke."""
+    """The three hierarchies, each down to the Wahlbezirke.
+
+    They are the electoral one (Land, Bezirk, Wahlkreis), the two halves of the city and
+    the Wahlkreise of the Bundestag.
+    """
     land: tuple[str, str | None] = ("land", None)
     electoral, halves, federal = {"de.be": land}, {"de.be": land}, {"de.be": land}
     for line in lines:
@@ -497,8 +503,11 @@ def hierarchies(lines: list[Line], where: Path) -> dict[str, Hierarchy]:
 
 
 def described(workbook: Any, where: Path) -> tuple[str, int, int]:
-    """What the workbook says of itself: its title, how many lines a sheet has, and the
-    year it was published. The licence it states must be CC BY 3.0 DE."""
+    """What the workbook says of itself: its title, its number of lines and its year.
+
+    The number is that of the lines of a sheet, the year that of the publication. The
+    licence it states must be CC BY 3.0 DE.
+    """
     notes = {
         str(row[0]).strip(): row[1]
         for row in cells_of(workbook, "Erläuterungen", where)[:12]
@@ -565,7 +574,7 @@ def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, s
     for row in rows[top + 1 :]:
         if row[1] in (None, ""):
             continue
-        for (bezirk, wahlkreis), cell in zip(areas, row[3:-2]):
+        for (bezirk, wahlkreis), cell in zip(areas, row[3:-2], strict=True):
             if cell in (None, ""):
                 continue
             if int(cell) != wahlkreis:
@@ -651,11 +660,13 @@ def describe_report(report: Report, place: str = "here") -> str:
     return "\n".join(lines)
 
 
-def write_official(release: Release, folder: Path, target: Path) -> None:
-    """Write ``official/``: the published seats and the final report they belong to.
+def check_official(release: Release, folder: Path) -> tuple[Report, Report]:
+    """Check the final report and the published seats before anything is written.
 
-    The report is copied byte for byte where its imprint allows that. Where it does
-    not, the folder names the report, its address and its checksum only.
+    Returns
+    -------
+    tuple of Report
+        The final report of the election and the report its seats were read in.
 
     Raises
     ------
@@ -675,10 +686,21 @@ def write_official(release: Release, folder: Path, target: Path) -> None:
     found = hashlib.sha256(path.read_bytes()).hexdigest()
     if found != report.sha256:
         raise InputError(f"{path}: checksum {found} is not the one on record, {report.sha256}")
+    return report, table
+
+
+def write_official(
+    release: Release, report: Report, table: Report, folder: Path, target: Path
+) -> None:
+    """Write ``official/``: the published seats and the final report they belong to.
+
+    The report is copied byte for byte where its imprint allows that. Where it does
+    not, the folder names the report, its address and its checksum only.
+    """
     official = target / "official"
     official.mkdir()
     if report.is_kept:
-        shutil.copyfile(path, official / report.file)
+        shutil.copyfile(folder / report.file, official / report.file)
     sources = [describe_report(report)]
     if table != report:
         # the seats were read in a later report, which is kept in its own bundle
@@ -698,7 +720,7 @@ def write_official(release: Release, folder: Path, target: Path) -> None:
     ]
     if release.seats_note:
         text += ["", release.seats_note]
-    (official / "README.md").write_text("\n".join(text) + "\n", encoding="utf-8")
+    (official / "README.md").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
 
 
 def make(release: Release, folder: Path, archive: Path) -> None:
@@ -762,18 +784,20 @@ def make(release: Release, folder: Path, archive: Path) -> None:
             "sha256": release.sha256,
         },
         build={
-            "maker": "makers/de_be_abgeordnetenhaus.py",
+            "maker": "makers/de/be/abgeordnetenhaus.py",
             "made_on": date.today(),
             "note": note,
         },
     )
+    # every input is checked before the old bundle goes
+    report, table = check_official(release, folder)
     target = archive / "elections" / get_folder(BODY) / release.day.isoformat()
     if target.exists():
         shutil.rmtree(target)  # a bundle is built whole, never patched
     write_bundle(bundle, target)
     (target / "as_found").mkdir()
     shutil.copyfile(path, target / "as_found" / release.file)
-    write_official(release, folder, target)
+    write_official(release, report, table, folder, target)
     back = read_bundle(target)
     if back.tally.rows != bundle.tally.rows or back.options != bundle.options:
         raise InputError(f"{target}: the bundle does not read back as written")
@@ -790,6 +814,11 @@ TWO_SHEETS = {"erststimme": "Erststimme", "zweitstimme": "Zweitstimme"}
 TWO_SHEETS_2021 = {"erststimme": "AGH_W1", "zweitstimme": "AGH_W2"}
 
 REPORTS = "https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte"
+
+
+def describe_source(tables: str) -> str:
+    """The final report the totals of the Land were typed in from, with its tables."""
+    return f"the final report of the Landeswahlleiter ({tables}, at {REPORTS})"
 
 
 def land_totals(
@@ -825,15 +854,16 @@ TERMS_2001 = (
 )
 TERMS_CC = (
     "Dieses Werk ist unter einer Creative Commons Lizenz vom Typ Namensnennung 3.0 "
-    f"Deutschland zugänglich. Um eine Kopie dieser Lizenz einzusehen, konsultieren Sie {LICENCE_URL}"
+    "Deutschland zugänglich. Um eine Kopie dieser Lizenz einzusehen, konsultieren Sie "
+    f"{LICENCE_URL}"
 )
 LANDESAMT = "Der Landeswahlleiter Berlin, Statistisches Landesamt Berlin"
 AMT = "Amt für Statistik Berlin-Brandenburg"
 
 # The final reports. Tab. 4.8 of the one on 2023 lists the seats of every election since
-# 1990 but 2021, which the report on 2021 has. A whole file is kept only where the imprint allows passing it on:
-# not where it is silent, asks for consent before electronic distribution (2001, 2006)
-# or allows extracts only (2011).
+# 1990 but 2021, which the report on 2021 has. A whole file is kept only where the imprint
+# allows passing it on: not where it is silent, asks for consent before electronic
+# distribution (2001, 2006) or allows extracts only (2011).
 REPORT_1990 = Report(
     day=date(1990, 12, 2),
     file="landeswahlleiter_bt_1990_bea.pdf",
@@ -864,7 +894,9 @@ REPORT_1999 = Report(
         "Bezirksverordnetenversammlungen. Endgültiges Ergebnis (geänderte Fassung vom 17.04.2020)"
     ),
     sha256="e3008153891a7d5f612f6b6e649b11bfb7e4a7e2b72cb82f08680de78485ab08",
-    terms="Nachdruck, auch auszugsweise, mit Quellenangabe „Der Landeswahlleiter Berlin“ gestattet.",
+    terms=(
+        "Nachdruck, auch auszugsweise, mit Quellenangabe „Der Landeswahlleiter Berlin“ gestattet."
+    ),
     is_kept=True,
 )
 REPORT_2001 = Report(
@@ -981,7 +1013,10 @@ RELEASES = (
                 }
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1, and landeswahlleiter_bt_1990_bea.pdf, Tab. 1.2 and 3.2.1, at {REPORTS})",
+        published_source=describe_source(
+            "landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1, and "
+            "landeswahlleiter_bt_1990_bea.pdf, Tab. 1.2 and 3.2.1"
+        ),
         sheets={"zweitstimme": "Zweitstimme"},
     ),
     Release(
@@ -1019,7 +1054,10 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1 and 1.4, and landeswahlleiterbericht_ah1999.pdf, Tab. 1.3, at {REPORTS})",
+        published_source=describe_source(
+            "landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1 and 1.4, and "
+            "landeswahlleiterbericht_ah1999.pdf, Tab. 1.3"
+        ),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1055,7 +1093,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah1999.pdf, Tab. 1.3, at {REPORTS})",
+        published_source=describe_source("landeswahlleiterbericht_ah1999.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1091,7 +1129,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah2001.pdf, Tab. 1.3, at {REPORTS})",
+        published_source=describe_source("landeswahlleiterbericht_ah2001.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1130,7 +1168,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah06.pdf, Tab. 1.3, at {REPORTS})",
+        published_source=describe_source("landeswahlleiterbericht_ah06.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1167,7 +1205,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (sb_b7-2-3-j05-11_be.pdf, Tab. 1.2, at {REPORTS})",
+        published_source=describe_source("sb_b7-2-3-j05-11_be.pdf, Tab. 1.2"),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1204,7 +1242,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2016j05_be-1.pdf, Tab. 1, at {REPORTS})",
+        published_source=describe_source("sb_b07-02-03_2016j05_be-1.pdf, Tab. 1"),
         sheets=TWO_SHEETS,
     ),
     Release(
@@ -1241,7 +1279,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2021j05_be_ah_bvv-2.pdf, Tab. 1, at {REPORTS})",
+        published_source=describe_source("sb_b07-02-03_2021j05_be_ah_bvv-2.pdf, Tab. 1"),
         sheets=TWO_SHEETS_2021,
         einzelbewerber=(
             "Buhl",
@@ -1293,7 +1331,7 @@ RELEASES = (
                 },
             },
         ),
-        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2023j05_be_79a.pdf, Tab. 1, at {REPORTS})",
+        published_source=describe_source("sb_b07-02-03_2023j05_be_79a.pdf, Tab. 1"),
         sheets=TWO_SHEETS_2021,
         candidacies="AGH_Kandidaturen",
     ),
@@ -1303,4 +1341,4 @@ if __name__ == "__main__":
     years = {int(year) for year in sys.argv[2:]}
     for chosen in RELEASES:
         if not years or chosen.day.year in years:
-            make(chosen, Path(sys.argv[1]), Path(__file__).resolve().parents[1])
+            make(chosen, Path(sys.argv[1]), Path(__file__).resolve().parents[3])

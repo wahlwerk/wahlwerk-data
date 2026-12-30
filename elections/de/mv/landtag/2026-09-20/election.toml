@@ -16,5 +16,5 @@ retrieved = 2026-10-27
 sha256 = "5c8cbd3d2874b927747d72d7701ff6e8549c1529417a8ef95b5263db83becda0"
 
 [build]
-maker = "makers/de_mv_landtag.py"
+maker = "makers/de/mv/landtag.py"
 made_on = 2026-12-30

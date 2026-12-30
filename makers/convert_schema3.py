@@ -183,7 +183,8 @@ def copy_official(golden: Path, new: Path) -> list[str]:
     start = text.index("## Sources")
     end = text.index("\n## ", start + 1)
     (new / "official" / "README.md").write_text(
-        "# Published result\n\nThis note was written for the test of the first engine, which held the votes\n"
+        "# Published result\n\n"
+        "This note was written for the test of the first engine, which held the votes\n"
         "summed per constituency. The bundle beside it holds them per polling district.\n\n"
         + text[start:end].strip()
         + "\n",
