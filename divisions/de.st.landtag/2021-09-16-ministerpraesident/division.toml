@@ -1,6 +1,7 @@
 schema = 5
 body = "de.st.landtag"
 date = 2021-09-16
+matter = "election-of-head-of-government"
 subject = "Wahl des Ministerpräsidenten: Dr. Reiner Haseloff"
 options = ["yes", "no", "abstain"]
 candidates = ["yes"]

@@ -6,3 +6,12 @@ url = "https://www.landtag.sachsen-anhalt.de/fileadmin/Downloads/Rechtsgrundlage
 retrieved = 2026-12-30
 sha256 = "4833b337e0bf65e8d504563504870e06846c779b53f0aad3e8b894fca971235b"
 licence = "Text of a law, taken to be an official work (Sec. 5 UrhG); not checked by a lawyer."
+
+["05._Landesverfassung_LV.pdf"]
+title = "Verfassung des Landes Sachsen-Anhalt"
+version = "Vom 16. Juli 1992 (GVBl. LSA S. 600), zuletzt geändert durch Artikel 1 des Gesetzes zur Parlamentsreform 2026 vom 4. Mai 2026 (GVBl. LSA S. 178)"
+publisher = "Landtag von Sachsen-Anhalt (Handbuch LT LSA 9. WP)"
+url = "https://www.landtag.sachsen-anhalt.de/fileadmin/Downloads/Rechtsgrundlagen/Gesetze_9._WP/05._Landesverfassung_LV.pdf"
+retrieved = 2026-12-30
+sha256 = "1d2c9f72556397025b700fffe30150247852fca9b32f0237606a16022280dd1d"
+licence = "Text of a law, taken to be an official work (Sec. 5 UrhG); not checked by a lawyer."
