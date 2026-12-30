@@ -90,10 +90,10 @@ Run on the workbook of 2026, the maker gives the counts of the converted bundle 
 row for row. That bundle calls a Briefwahlbezirk `wbz`, the nine new ones `bwbz`, because
 until 2001 a Briefwahlbezirk can carry the number of a Wahlbezirk.
 
-For the elections from 2006 on the bundle says which parties stood with Bezirkslisten
-(`[[lists]]` in `election.toml`). For 2021, 2023 and 2026 this is read from the sheet
-`AGH_Kandidaturen` of the workbook, for 2006, 2011 and 2016 it is typed in from the reports.
-For the elections before 2006 it is not on record.
+The bundle says which parties stood with Bezirkslisten (`[[lists]]` in `election.toml`). For
+2021, 2023 and 2026 this is read from the sheet `AGH_Kandidaturen` of the workbook, for the
+elections from 1990 to 2016 it is typed in from the reports. For 1990 to 2001 only the parties
+that got seats are named there, so a party without seats is not on record.
 
 The seats of these nine elections are typed in from the final reports of the
 Landeswahlleiter and stand in `official/README.md`, with the report and the page they

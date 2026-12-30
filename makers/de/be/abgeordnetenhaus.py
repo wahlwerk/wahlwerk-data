@@ -50,8 +50,9 @@ are typed in from a second publication of the result.
 
 A party stands with one Landesliste or with a Bezirksliste in each Bezirk, and the law
 divides its seats accordingly. Who had Bezirkslisten is read from ``AGH_Kandidaturen`` where
-it exists. For 2006, 2011 and 2016 it is typed in from the final reports
-(``Release.district_lists``). For the elections before it is not recorded.
+it exists. For the elections from 1990 to 2016 it is typed in from the final reports
+(``Release.district_lists``). For 1990 to 2001 only the parties that got seats are named
+there, so the others are missing.
 
 The seats each party won are typed in from the final reports and written to
 ``official/README.md``, with the report itself where its imprint allows a copy.
@@ -1045,6 +1046,8 @@ RELEASES = (
             "landeswahlleiter_bt_1990_bea.pdf, Tab. 1.2 and 3.2.1"
         ),
         sheets={"zweitstimme": "Zweitstimme"},
+        district_lists=("spd", "cdu", "fdp"),
+        district_lists_source=f"{REPORTS}/landeswahlleiter_bt_1990_bea.pdf, page 52",
     ),
     Release(
         day=date(1995, 10, 22),
@@ -1086,6 +1089,8 @@ RELEASES = (
             "landeswahlleiterbericht_ah1999.pdf, Tab. 1.3"
         ),
         sheets=TWO_SHEETS,
+        district_lists=("cdu", "spd"),
+        district_lists_source=f"{REPORTS}/landeswahlleiter_ah_bvv_4j-95_bea.pdf, pages 62 to 64",
     ),
     Release(
         day=date(1999, 10, 10),
@@ -1122,6 +1127,8 @@ RELEASES = (
         ),
         published_source=describe_source("landeswahlleiterbericht_ah1999.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
+        district_lists=("cdu", "spd", "pds"),
+        district_lists_source=f"{REPORTS}/landeswahlleiterbericht_ah1999.pdf, pages 113 and 114",
     ),
     Release(
         day=date(2001, 10, 21),
@@ -1158,6 +1165,8 @@ RELEASES = (
         ),
         published_source=describe_source("landeswahlleiterbericht_ah2001.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
+        district_lists=("cdu", "spd", "fdp"),
+        district_lists_source=f"{REPORTS}/landeswahlleiterbericht_ah2001.pdf, page 97",
     ),
     Release(
         day=date(2006, 9, 17),
