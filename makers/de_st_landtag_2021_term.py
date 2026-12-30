@@ -27,7 +27,7 @@ import subprocess
 import sys
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from wahlwerk.errors import InputError
@@ -38,6 +38,7 @@ from wahlwerk.systems.de import LAWS
 
 BODY = "de.st.landtag"
 DAY_ELECTION, DAY_FIRST_MET = date(2021, 6, 6), date(2021, 7, 6)
+DAY_NEXT_MET = date(2026, 10, 6)  # the 9th Landtag first met
 DAY_VOTE = date(2026, 5, 20)
 RETRIEVED = date(2026, 12, 30)
 ARCHIVE = Path(__file__).parents[1]
@@ -237,6 +238,7 @@ def main() -> None:
         body=BODY,
         day_election=DAY_ELECTION,
         day_first_met=DAY_FIRST_MET,
+        day_next_met=DAY_NEXT_MET,
         holders=holders,
         departures=tuple(
             Departure(day, seat_of[left], reason, followed)
@@ -284,7 +286,10 @@ def main() -> None:
     # the vote by name: every member of that day is in the record, and nobody else
     votes = read_named_vote(path_record)
     timeline = LAWS.run_term(term, election)
-    for day, sizes in ((DAY_FIRST_MET, SIZES_FIRST), (timeline.states[-1].day, SIZES_LAST)):
+    for day, sizes in (
+        (DAY_FIRST_MET, SIZES_FIRST),
+        (DAY_NEXT_MET - timedelta(days=1), SIZES_LAST),
+    ):
         found = timeline.get_state(day).chamber.get_seats_by_caucus()
         if found != sizes:
             raise InputError(f"the Fraktionen of {day} have {found} seats, the report says {sizes}")
