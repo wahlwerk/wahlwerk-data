@@ -18,7 +18,7 @@ from datetime import date
 from pathlib import Path
 
 from wahlwerk.errors import InputError
-from wahlwerk.io import Bundle, read_bundle, write_bundle
+from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
 from wahlwerk.model import Hierarchy, Tally, TallyRow
 
 if sys.version_info >= (3, 11):
@@ -197,7 +197,7 @@ def main(old_archive: Path, old_golden: Path) -> None:
     here = Path(__file__).resolve().parents[1]
     for folder, (body, day, golden) in ELECTIONS.items():
         old = old_archive / "elections" / "de" / "landtag" / folder
-        new = here / "elections" / body / day.isoformat()
+        new = here / "elections" / get_folder(body) / day.isoformat()
         convert(old, new, body, day, made_from=f"elections/de/landtag/{folder}")
         report = compare(old, new)
         official = copy_official(old_golden / golden, new) if golden else []

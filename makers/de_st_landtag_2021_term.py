@@ -31,7 +31,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from wahlwerk.errors import InputError
-from wahlwerk.io import Term, read_bundle, write_division, write_term
+from wahlwerk.io import Term, get_folder, read_bundle, write_division, write_term
 from wahlwerk.model import CaucusChange, Chamber, Departure, Division, Reserve, ReserveList
 from wahlwerk.rules import ELECTION, get_election_inputs
 from wahlwerk.systems.de import LAWS
@@ -225,7 +225,7 @@ def main() -> None:
     """Build the term and the named vote."""
     path_list, path_record = map(Path, sys.argv[1:3])
     law = LAWS.get_in_force(BODY, DAY_ELECTION, matter=ELECTION)
-    bundle = read_bundle(ARCHIVE / "elections" / BODY / DAY_ELECTION.isoformat())
+    bundle = read_bundle(ARCHIVE / "elections" / get_folder(BODY) / DAY_ELECTION.isoformat())
     election = law.run(get_election_inputs(bundle))
     chamber = election.get_fact("chamber")
     assert isinstance(chamber, Chamber)
@@ -272,7 +272,7 @@ def main() -> None:
         },
         caucus_changes=compute_caucus_changes(chamber, seat_of),
     )
-    folder = ARCHIVE / "terms" / BODY / DAY_ELECTION.isoformat()
+    folder = ARCHIVE / "terms" / get_folder(BODY) / DAY_ELECTION.isoformat()
     write_term(term, folder)
 
     # who followed, as the notices say it: the result the engine is compared with
@@ -319,7 +319,7 @@ def main() -> None:
             is_secret=False,
             choices=(choices,),
         ),
-        ARCHIVE / "divisions" / BODY / f"{DAY_VOTE}-aenderungsantrag-gruene",
+        ARCHIVE / "divisions" / get_folder(BODY) / f"{DAY_VOTE}-aenderungsantrag-gruene",
         source={
             "publisher": "Landtag von Sachsen-Anhalt",
             "title": "Stenografischer Bericht 8/113, 20. Mai 2026",

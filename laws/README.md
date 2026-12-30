@@ -7,14 +7,15 @@ follows even after the publisher has replaced it.
 ## Layout
 
 ```
-laws/<law id>/
+laws/<country>/<land>/<law and version>/
   source.toml      where each file comes from
   as_found/        the files, byte for byte, under their published names
 ```
 
-The folder is named by the id of the law version, the same id as the law's page in
-`wahlwerk/docs/laws/` and the `Law` object in the code (`de.st.lwg.2021`). An earlier
-or later version of the same law is another id and another folder.
+The folder follows the id of the law version: `de.st.lwg.2021` lies in
+`laws/de/st/lwg.2021/`, a federal law in `laws/de/bund/`. The law's page in
+`wahlwerk/docs/laws/` lies in the same way, and the `Law` object in the code has the same
+id. An earlier or later version of the same law is another id and another folder.
 
 ## source.toml
 

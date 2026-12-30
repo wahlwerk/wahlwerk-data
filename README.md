@@ -8,30 +8,33 @@ file.
 
 | Folder | Election | Result | Counted per | Rows |
 | --- | --- | --- | --- | --- |
-| `elections/de.be.abgeordnetenhaus/2026-09-20/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 113077 |
-| `elections/de.mv.landtag/1990-10-14/` | Landtag Mecklenburg-Vorpommern | final, without Briefwahl | Gemeinde | 19440 |
-| `elections/de.mv.landtag/1994-10-16/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 49908 |
-| `elections/de.mv.landtag/1998-09-27/` | Landtag Mecklenburg-Vorpommern | final | Wahlkreis | 818 |
-| `elections/de.mv.landtag/2002-09-22/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 55086 |
-| `elections/de.mv.landtag/2006-09-17/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 59170 |
-| `elections/de.mv.landtag/2011-09-04/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 55695 |
-| `elections/de.mv.landtag/2016-09-04/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 53491 |
-| `elections/de.mv.landtag/2021-09-26/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 73091 |
-| `elections/de.mv.landtag/2026-09-20/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 59448 |
-| `elections/de.st.landtag/2021-06-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 88921 |
-| `elections/de.st.landtag/2026-09-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 69946 |
+| `elections/de/be/abgeordnetenhaus/2026-09-20/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 113077 |
+| `elections/de/mv/landtag/1990-10-14/` | Landtag Mecklenburg-Vorpommern | final, without Briefwahl | Gemeinde | 19440 |
+| `elections/de/mv/landtag/1994-10-16/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 49908 |
+| `elections/de/mv/landtag/1998-09-27/` | Landtag Mecklenburg-Vorpommern | final | Wahlkreis | 818 |
+| `elections/de/mv/landtag/2002-09-22/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 55086 |
+| `elections/de/mv/landtag/2006-09-17/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 59170 |
+| `elections/de/mv/landtag/2011-09-04/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 55695 |
+| `elections/de/mv/landtag/2016-09-04/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 53491 |
+| `elections/de/mv/landtag/2021-09-26/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 73091 |
+| `elections/de/mv/landtag/2026-09-20/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 59448 |
+| `elections/de/st/landtag/2021-06-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 88921 |
+| `elections/de/st/landtag/2026-09-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 69946 |
 
-A folder is named by the body and the day of the election.
+The folders follow the key of the body: `de.st.landtag` lies in `de/st/landtag/`, country
+first, then the Land (`bund` for the whole country), then the body and the day of the
+election. `wahlwerk.io.get_folder` turns a key into that path. The terms, the votes in the
+chamber and the [law texts](laws/README.md) are sorted in the same way.
 
 ## Terms and votes in the chamber
 
 | Folder | What it holds |
 | --- | --- |
-| `terms/de.st.landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, who could follow, and who was in which Fraktion from when. |
-| `divisions/de.st.landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
-| `divisions/de.st.landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
-| `divisions/de.st.landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
-| `divisions/de.st.landtag/2026-12-08-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
+| `terms/de/st/landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, who could follow, and who was in which Fraktion from when. |
+| `divisions/de/st/landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
+| `divisions/de/st/landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
+| `divisions/de/st/landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
+| `divisions/de/st/landtag/2026-12-08-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
 
 The members and the vote by name are built by `makers/de_st_landtag_2021_term.py`. It
 compares the two: the record of the vote names exactly the 97 members the engine finds
@@ -41,7 +44,7 @@ end of the term.
 ## What a bundle holds
 
 ```
-elections/de.st.landtag/2021-06-06/
+elections/de/st/landtag/2021-06-06/
   election.toml     body, day, the kinds, sections and channels used, source, how it was built
   tally.csv         unit,kind,section,channel,option,count
   options.csv       option,party

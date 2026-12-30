@@ -36,7 +36,7 @@ from datetime import date
 from pathlib import Path
 
 from wahlwerk.errors import InputError
-from wahlwerk.io import Bundle, read_bundle, write_bundle
+from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
 from wahlwerk.model import Hierarchy, Tally, TallyRow
 
 Line = dict[str, str]
@@ -290,7 +290,7 @@ def make(release: Release, folder: Path, archive: Path) -> None:
         build={"maker": "makers/de_mv_landtag.py", "made_on": date.today()},
     )
     compared = check_sums(release, bundle, folder)
-    target = archive / "elections" / bundle.body / release.day.isoformat()
+    target = archive / "elections" / get_folder(bundle.body) / release.day.isoformat()
     if target.exists():
         shutil.rmtree(target)  # a bundle is built whole, never patched
     write_bundle(bundle, target)
