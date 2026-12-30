@@ -23,6 +23,20 @@ file.
 
 A folder is named by the body and the day of the election.
 
+## Terms and votes in the chamber
+
+| Folder | What it holds |
+| --- | --- |
+| `terms/de.st.landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, and who could follow. |
+| `divisions/de.st.landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
+| `divisions/de.st.landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
+| `divisions/de.st.landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
+| `divisions/de.st.landtag/2026-12-08-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
+
+The members and the vote by name are built by `makers/de_st_landtag_2021_term.py`. It
+compares the two: the record of the vote names exactly the 97 members the engine finds
+for that day.
+
 ## What a bundle holds
 
 ```
@@ -53,6 +67,7 @@ Gemeinde and for the Land. Each `election.toml` names its maker in `[build]`.
 uv sync
 uv run python makers/convert_schema3.py <old archive> <old golden tests>
 uv run python makers/de_mv_landtag.py <folder with the published files>
+uv run python makers/de_st_landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
 ```
 
 ## Parties

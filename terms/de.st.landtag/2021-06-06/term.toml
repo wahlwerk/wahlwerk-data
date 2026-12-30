@@ -1,0 +1,15 @@
+schema = 5
+body = "de.st.landtag"
+election = 2021-06-06
+first_met = 2021-07-06
+lists = ["cdu", "afd", "linke", "spd", "gruene", "fdp"]
+
+[source]
+publisher = "Landeswahlleiterin des Landes Sachsen-Anhalt"
+title = "Landtagswahl 2021: Bewerberinnen und Bewerber"
+url = "http://web.archive.org/web/20211025001835/https://wahlergebnisse.sachsen-anhalt.de/wahlen/lt21/and/LT2021_Wahlvorschlaege.pdf"
+licence = "not stated; names and places are facts taken from it, the file is not kept"
+retrieved = 2026-12-30
+sha256 = "5cab6c920452badaf43fb5f30b07f519a3a651065b021c851b0e37418a997983"
+departures = "Landtag von Sachsen-Anhalt, Drs. 8/245 neu, 8/246, 8/2978, 8/3083, 8/5382, 8/6546, 8/6593, https://padoka.landtag.sachsen-anhalt.de/files/drs/wp8/drs/"
+maker = "makers/de_st_landtag_2021_term.py"

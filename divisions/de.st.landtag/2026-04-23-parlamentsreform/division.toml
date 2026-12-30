@@ -1,0 +1,17 @@
+schema = 5
+body = "de.st.landtag"
+date = 2026-04-23
+matter = "amendment-of-constitution"
+subject = "Gesetz zur Parlamentsreform 2026 (Drs. 8/6871 neu)"
+options = ["yes", "no", "abstain"]
+candidates = ["yes"]
+secret = false
+
+[source]
+publisher = "Landtag von Sachsen-Anhalt"
+title = "Stenografischer Bericht 8/112, 112. Sitzung, 23. April 2026"
+url = "https://padoka.landtag.sachsen-anhalt.de/files/plenum/wp8/112stzg.pdf"
+licence = "not stated; the counts are facts taken from the text, the file is not kept"
+retrieved = 2026-12-30
+sha256 = "30c2e272641cf48ae06956cde93bde78fb8ab08c0e7ae7cf5e1d2eefcaf04e3a"
+note = "P. 24, by roll call. The record names 94 votes cast and 3 not cast, which it says were registered as abstentions. They are left out here, because nobody cast them. The record lists no names."
