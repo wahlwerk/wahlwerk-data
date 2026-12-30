@@ -217,6 +217,514 @@
     "buendnis-90-gruene": {
       "name": "Bündnis 90/Grüne/UFV",
       "short_name": "B 90/Grüne"
+    },
+    "5-block": {
+      "name": "5%-Block",
+      "short_name": "5%-Block"
+    },
+    "50plus": {
+      "name": "50Plus",
+      "short_name": "50Plus"
+    },
+    "ab-2000": {
+      "name": "AB 2000",
+      "short_name": "AB 2000"
+    },
+    "ab-jetzt": {
+      "name": "Ab jetzt...Demokratie durch Volksabstimmung - Politik für die Menschen",
+      "short_name": "Volksabstimmung"
+    },
+    "ad-demokraten": {
+      "name": "Allianz Deutscher Demokraten",
+      "short_name": "AD-DEMOKRATEN"
+    },
+    "adf": {
+      "name": "ADF",
+      "short_name": "ADF"
+    },
+    "adm": {
+      "name": "ADM",
+      "short_name": "ADM"
+    },
+    "agfg": {
+      "name": "AGFG",
+      "short_name": "AGFG"
+    },
+    "apd": {
+      "name": "APD",
+      "short_name": "APD"
+    },
+    "appd": {
+      "name": "APPD",
+      "short_name": "APPD"
+    },
+    "asd": {
+      "name": "ASD",
+      "short_name": "ASD"
+    },
+    "aud": {
+      "name": "AUD",
+      "short_name": "AUD"
+    },
+    "aufbruch": {
+      "name": "AUFBRUCH",
+      "short_name": "AUFBRUCH"
+    },
+    "avp": {
+      "name": "AVP",
+      "short_name": "AVP"
+    },
+    "b90-gr": {
+      "name": "B90/Gr",
+      "short_name": "B90/Gr"
+    },
+    "bdd": {
+      "name": "BdD",
+      "short_name": "BdD"
+    },
+    "bergpartei": {
+      "name": "bergpartei, die überpartei - ökoanarchistisch-realdadaistisches sammelbecken",
+      "short_name": "B*"
+    },
+    "bfb": {
+      "name": "BFB – Die Offensive",
+      "short_name": "BFB – Die Offensive"
+    },
+    "bgd": {
+      "name": "BGD",
+      "short_name": "BGD"
+    },
+    "bge": {
+      "name": "Bündnis Grundeinkommen",
+      "short_name": "BGE"
+    },
+    "big": {
+      "name": "BIG",
+      "short_name": "BIG"
+    },
+    "bsa": {
+      "name": "BSA",
+      "short_name": "BSA"
+    },
+    "buendnis-21-rrp": {
+      "name": "Bündnis 21/RRP",
+      "short_name": "Bündnis 21/RRP"
+    },
+    "buendnis21": {
+      "name": "diePinken/BÜNDNIS21",
+      "short_name": "BÜNDNIS21"
+    },
+    "buergerbewegung": {
+      "name": "Bürgerbewegung für Fortschritt und Wandel",
+      "short_name": "BÜRGERBEWEGUNG"
+    },
+    "buergerpartei": {
+      "name": "Bürgerpartei",
+      "short_name": "Bürgerpartei"
+    },
+    "bwk": {
+      "name": "BWK",
+      "short_name": "BWK"
+    },
+    "c-b-v": {
+      "name": "C.B.V.",
+      "short_name": "C.B.V."
+    },
+    "chance-2000": {
+      "name": "CHANCE 2000",
+      "short_name": "CHANCE 2000"
+    },
+    "cm": {
+      "name": "CM",
+      "short_name": "CM"
+    },
+    "cvp": {
+      "name": "CVP",
+      "short_name": "CVP"
+    },
+    "ddd": {
+      "name": "DDD",
+      "short_name": "DDD"
+    },
+    "demokraten": {
+      "name": "DEMOKRATEN",
+      "short_name": "DEMOKRATEN"
+    },
+    "deutschland": {
+      "name": "Deutschland",
+      "short_name": "Deutschland"
+    },
+    "dfp": {
+      "name": "DFP",
+      "short_name": "DFP"
+    },
+    "dfu": {
+      "name": "DFU",
+      "short_name": "DFU"
+    },
+    "dg": {
+      "name": "DG",
+      "short_name": "DG"
+    },
+    "dib": {
+      "name": "DEMOKRATIE IN BEWEGUNG",
+      "short_name": "DiB"
+    },
+    "die-einheit": {
+      "name": "DIE EINHEIT",
+      "short_name": "DIE EINHEIT"
+    },
+    "die-grauen": {
+      "name": "Die Grauen – Für alle Generationen",
+      "short_name": "Die Grauen"
+    },
+    "die-rechte": {
+      "name": "DIE RECHTE",
+      "short_name": "DIE RECHTE"
+    },
+    "die-sonstigen": {
+      "name": "DIE SONSTIGEN - X",
+      "short_name": "sonstige"
+    },
+    "dkp": {
+      "name": "Deutsche Kommunistische Partei",
+      "short_name": "DKP"
+    },
+    "dm": {
+      "name": "Deutsche Mitte",
+      "short_name": "DM"
+    },
+    "dmp": {
+      "name": "DMP",
+      "short_name": "DMP"
+    },
+    "dns": {
+      "name": "DNS",
+      "short_name": "DNS"
+    },
+    "dpd": {
+      "name": "DPD",
+      "short_name": "DPD"
+    },
+    "drp": {
+      "name": "DRP",
+      "short_name": "DRP"
+    },
+    "dsu": {
+      "name": "DSU",
+      "short_name": "DSU"
+    },
+    "du": {
+      "name": "DU",
+      "short_name": "DU"
+    },
+    "dv": {
+      "name": "DV",
+      "short_name": "DV"
+    },
+    "dvp": {
+      "name": "DVP",
+      "short_name": "DVP"
+    },
+    "dvu": {
+      "name": "DVU",
+      "short_name": "DVU"
+    },
+    "eap": {
+      "name": "EAP",
+      "short_name": "EAP"
+    },
+    "efp": {
+      "name": "EFP",
+      "short_name": "EFP"
+    },
+    "ep": {
+      "name": "EP",
+      "short_name": "EP"
+    },
+    "evd": {
+      "name": "EVD",
+      "short_name": "EVD"
+    },
+    "familie": {
+      "name": "Familien-Partei Deutschlands",
+      "short_name": "FAMILIE"
+    },
+    "fap": {
+      "name": "FAP",
+      "short_name": "FAP"
+    },
+    "fbu": {
+      "name": "FBU",
+      "short_name": "FBU"
+    },
+    "forum": {
+      "name": "FORUM",
+      "short_name": "FORUM"
+    },
+    "fp-deutschlands": {
+      "name": "FP Deutschlands",
+      "short_name": "FP Deutschlands"
+    },
+    "frauen": {
+      "name": "Feministische Partei DIE FRAUEN",
+      "short_name": "DIE FRAUEN"
+    },
+    "frauenpartei": {
+      "name": "FRAUEN",
+      "short_name": "FRAUEN"
+    },
+    "freie-union": {
+      "name": "Freie Union",
+      "short_name": "Freie Union"
+    },
+    "fsu": {
+      "name": "FSU",
+      "short_name": "FSU"
+    },
+    "fu": {
+      "name": "FU",
+      "short_name": "FU"
+    },
+    "fwd": {
+      "name": "FWD",
+      "short_name": "FWD"
+    },
+    "gdp-dp-bhe": {
+      "name": "GDP (DP-BHE)",
+      "short_name": "GDP (DP-BHE)"
+    },
+    "gim": {
+      "name": "GIM",
+      "short_name": "GIM"
+    },
+    "gpd": {
+      "name": "GPD",
+      "short_name": "GPD"
+    },
+    "graue": {
+      "name": "GRAUE",
+      "short_name": "GRAUE"
+    },
+    "graue-panther": {
+      "name": "Graue Panther",
+      "short_name": "Graue Panther"
+    },
+    "gvp": {
+      "name": "GVP",
+      "short_name": "GVP"
+    },
+    "hp": {
+      "name": "HP",
+      "short_name": "HP"
+    },
+    "humanwirtschaft": {
+      "name": "HUMANWIRTSCHAFTSPARTEI",
+      "short_name": "HUMANWIRTSCHAFTSPARTEI"
+    },
+    "iii-weg": {
+      "name": "DER DRITTE WEG",
+      "short_name": "III. Weg"
+    },
+    "kbw": {
+      "name": "KBW",
+      "short_name": "KBW"
+    },
+    "klimaliste-bw": {
+      "name": "Klimaliste Baden-Württemberg",
+      "short_name": "KlimalisteBW"
+    },
+    "kpd-1970": {
+      "name": "KPD",
+      "short_name": "KPD"
+    },
+    "kpd-ml": {
+      "name": "KPD",
+      "short_name": "KPD"
+    },
+    "ld": {
+      "name": "LD",
+      "short_name": "LD"
+    },
+    "liebe": {
+      "name": "Europäische Partei LIEBE",
+      "short_name": "LIEBE"
+    },
+    "liga": {
+      "name": "LIGA",
+      "short_name": "LIGA"
+    },
+    "mg": {
+      "name": "Magdeburger Gartenpartei",
+      "short_name": "MG"
+    },
+    "mieterpartei": {
+      "name": "Mieterpartei",
+      "short_name": "MIETERPARTEI"
+    },
+    "mittelstand": {
+      "name": "Mittelstand",
+      "short_name": "Mittelstand"
+    },
+    "muendige-buerger": {
+      "name": "Mündige Bürger",
+      "short_name": "Mündige Bürger"
+    },
+    "naturgesetz": {
+      "name": "NATURGESETZ",
+      "short_name": "NATURGESETZ"
+    },
+    "nein": {
+      "name": "NEIN!",
+      "short_name": "NEIN!"
+    },
+    "neue-liberale": {
+      "name": "Neue Liberale – Die Sozialliberalen",
+      "short_name": "Neue Liberale"
+    },
+    "nichtwaehler": {
+      "name": "Nichtwähler",
+      "short_name": "Nichtwähler"
+    },
+    "oeko-union": {
+      "name": "ÖKO-UNION",
+      "short_name": "ÖKO-UNION"
+    },
+    "offensive-d": {
+      "name": "Offensive D",
+      "short_name": "Offensive D"
+    },
+    "partei-der-vernunft": {
+      "name": "PARTEI DER VERNUNFT",
+      "short_name": "PARTEI DER VERNUNFT"
+    },
+    "pass": {
+      "name": "PASS",
+      "short_name": "PASS"
+    },
+    "patrioten": {
+      "name": "Patrioten",
+      "short_name": "Patrioten"
+    },
+    "pbc": {
+      "name": "PBC",
+      "short_name": "PBC"
+    },
+    "pdgd": {
+      "name": "PdgD",
+      "short_name": "PdgD"
+    },
+    "pdv": {
+      "name": "Partei der Vernunft",
+      "short_name": "PDV"
+    },
+    "prg": {
+      "name": "PRG",
+      "short_name": "PRG"
+    },
+    "pro-deutschland": {
+      "name": "pro Deutschland",
+      "short_name": "pro Deutschland"
+    },
+    "pro-dm": {
+      "name": "Pro DM",
+      "short_name": "Pro DM"
+    },
+    "psg": {
+      "name": "PSG",
+      "short_name": "PSG"
+    },
+    "rentner": {
+      "name": "RENTNER",
+      "short_name": "RENTNER"
+    },
+    "rep": {
+      "name": "REP",
+      "short_name": "REP"
+    },
+    "rfp": {
+      "name": "RFP",
+      "short_name": "RFP"
+    },
+    "rrp": {
+      "name": "RRP",
+      "short_name": "RRP"
+    },
+    "rsf": {
+      "name": "RSF",
+      "short_name": "RSF"
+    },
+    "rwvp": {
+      "name": "RWVP",
+      "short_name": "RWVP"
+    },
+    "schill": {
+      "name": "Schill",
+      "short_name": "Schill"
+    },
+    "shlp": {
+      "name": "SHLP",
+      "short_name": "SHLP"
+    },
+    "solidaritaet": {
+      "name": "SOLIDARITÄT",
+      "short_name": "SOLIDARITÄT"
+    },
+    "spad": {
+      "name": "SpAD",
+      "short_name": "SpAD"
+    },
+    "statt-partei": {
+      "name": "STATT Partei",
+      "short_name": "STATT Partei"
+    },
+    "thp": {
+      "name": "Thüringer Heimatpartei",
+      "short_name": "THP"
+    },
+    "uap": {
+      "name": "UAP",
+      "short_name": "UAP"
+    },
+    "unabhaengige": {
+      "name": "UNABHÄNGIGE für bürgernahe Demokratie",
+      "short_name": "UNABHÄNGIGE"
+    },
+    "urbane": {
+      "name": "Die Urbane. Eine HipHop Partei",
+      "short_name": "du."
+    },
+    "usd": {
+      "name": "USD",
+      "short_name": "USD"
+    },
+    "v": {
+      "name": "V",
+      "short_name": "V"
+    },
+    "v-partei3": {
+      "name": "V-Partei³ - Partei für Veränderung, Vegetarier und Veganer",
+      "short_name": "V-Partei³"
+    },
+    "vaa": {
+      "name": "VAA",
+      "short_name": "VAA"
+    },
+    "violetten": {
+      "name": "Die Violetten",
+      "short_name": "DIE VIOLETTEN"
+    },
+    "vl": {
+      "name": "VL",
+      "short_name": "VL"
+    },
+    "vu": {
+      "name": "VU",
+      "short_name": "VU"
+    },
+    "wgnd": {
+      "name": "WGnD",
+      "short_name": "WGnD"
     }
   }
 }

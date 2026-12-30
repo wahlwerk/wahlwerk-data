@@ -1,0 +1,18 @@
+schema = 5
+body = "de.bund.bundestag"
+date = 1987-03-11
+matter = "election-of-head-of-government"
+subject = "Wahl des Bundeskanzlers: Helmut Kohl"
+options = ["yes", "no", "abstain"]
+candidates = ["yes"]
+secret = true
+
+[source]
+publisher = "Deutscher Bundestag"
+title = "Datenhandbuch zur Geschichte des Deutschen Bundestages 1949 bis 1999, Kapitel 6.1 Wahl und Amtszeit der Bundeskanzler"
+url = "https://www.bundestag.de/resource/blob/283210/datenhandbuch_1949_1999.zip"
+licence = "not stated; the counts are facts taken from the text, the file is not kept"
+retrieved = 2026-12-30
+sha256 = "ba40c6ad0bbdbcd28eaef1c5d45ae1d1369867adf7dd498acaac7fa047656eca"
+read_in = "49-99/Gesamt.pdf in the archive"
+note = "2. Sitzung, p. 1024. Ballot 1: 487 votes cast, 3 invalid. Beside them the members for Berlin, who had no vote: 21 cast, 13 yes, 8 no. Votes needed, the majority of the members: 249."

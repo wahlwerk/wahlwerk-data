@@ -1,0 +1,17 @@
+schema = 5
+body = "de.bund.bundestag"
+date = 2025-05-06
+matter = "election-of-head-of-government"
+subject = "Wahl des Bundeskanzlers: Friedrich Merz"
+options = ["yes", "no", "abstain"]
+candidates = ["yes"]
+secret = true
+
+[source]
+publisher = "Deutscher Bundestag"
+title = "Datenhandbuch des Deutschen Bundestages, Kapitel 6.1 Wahl und Amtszeit der Bundeskanzler, Stand 6.5.2025, Fassung vom 14.01.2026"
+url = "https://www.bundestag.de/resource/blob/196244/337bc817281c795f2a8bc2e7dce414a0/Kapitel_06_01_Wahl_und_Amtszeit_der_Bundeskanzler-data.pdf"
+licence = "not stated; the counts are facts taken from the text, the file is not kept"
+retrieved = 2026-12-30
+sha256 = "ee22f40b483a28742789ac2200f342a30b713aeb4d4332f7784310c4d6db7e9d"
+note = "2. Sitzung, p. 6 of 6. Ballot 1: 621 votes cast, 1 invalid. Ballot 2: 618 votes cast, 3 invalid. Votes needed, the majority of the members: 316."

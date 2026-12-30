@@ -18,6 +18,28 @@ file.
 | `elections/de/be/abgeordnetenhaus/2021-09-26/` | Abgeordnetenhaus von Berlin | final, repeated in 2023 | Wahlbezirk | 167042 |
 | `elections/de/be/abgeordnetenhaus/2023-02-12/` | Abgeordnetenhaus von Berlin, repeat of the election of 2021 | final | Wahlbezirk | 162784 |
 | `elections/de/be/abgeordnetenhaus/2026-09-20/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 113077 |
+| `elections/de/bund/bundestag/1949-08-14/` | Deutscher Bundestag | final, one vote per voter | Wahlkreis | 2375 |
+| `elections/de/bund/bundestag/1953-09-06/` | Deutscher Bundestag | final | Wahlkreis | 4800 |
+| `elections/de/bund/bundestag/1957-09-15/` | Deutscher Bundestag | final | Wahlkreis | 4912 |
+| `elections/de/bund/bundestag/1961-09-17/` | Deutscher Bundestag | final | Wahlkreis | 4219 |
+| `elections/de/bund/bundestag/1965-09-19/` | Deutscher Bundestag | final | Wahlkreis | 4179 |
+| `elections/de/bund/bundestag/1969-09-28/` | Deutscher Bundestag | final | Wahlkreis | 4475 |
+| `elections/de/bund/bundestag/1972-11-19/` | Deutscher Bundestag | final | Wahlkreis | 3832 |
+| `elections/de/bund/bundestag/1976-10-03/` | Deutscher Bundestag | final | Wahlkreis | 5153 |
+| `elections/de/bund/bundestag/1980-10-05/` | Deutscher Bundestag | final | Wahlkreis | 4907 |
+| `elections/de/bund/bundestag/1983-03-06/` | Deutscher Bundestag | final | Wahlkreis | 4510 |
+| `elections/de/bund/bundestag/1987-01-25/` | Deutscher Bundestag | final | Wahlkreis | 5162 |
+| `elections/de/bund/bundestag/1990-12-02/` | Deutscher Bundestag | final | Wahlkreis | 7629 |
+| `elections/de/bund/bundestag/1994-10-16/` | Deutscher Bundestag | final | Wahlkreis | 8123 |
+| `elections/de/bund/bundestag/1998-09-27/` | Deutscher Bundestag | final | Wahlkreis | 10416 |
+| `elections/de/bund/bundestag/2002-09-22/` | Deutscher Bundestag | final | Wahlkreis | 7438 |
+| `elections/de/bund/bundestag/2005-09-18/` | Deutscher Bundestag | final | Wahlkreis | 7011 |
+| `elections/de/bund/bundestag/2009-09-27/` | Deutscher Bundestag | final | Wahlkreis | 7805 |
+| `elections/de/bund/bundestag/2013-09-22/` | Deutscher Bundestag | final | Wahlkreis | 9004 |
+| `elections/de/bund/bundestag/2017-09-24/` | Deutscher Bundestag | final | Wahlkreis | 9464 |
+| `elections/de/bund/bundestag/2021-09-26/` | Deutscher Bundestag | final, repeated in parts of Berlin in 2024 | Wahlkreis | 11486 |
+| `elections/de/bund/bundestag/2024-02-11/` | Deutscher Bundestag, the election of 2021 after the repeat in parts of Berlin | final | Wahlkreis | 11486 |
+| `elections/de/bund/bundestag/2025-02-23/` | Deutscher Bundestag | final | Wahlkreis | 8541 |
 | `elections/de/mv/landtag/1990-10-14/` | Landtag Mecklenburg-Vorpommern | final, without Briefwahl | Gemeinde | 19440 |
 | `elections/de/mv/landtag/1994-10-16/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 49908 |
 | `elections/de/mv/landtag/1998-09-27/` | Landtag Mecklenburg-Vorpommern | final | Wahlkreis | 818 |
@@ -45,6 +67,7 @@ chamber and the [law texts](laws/README.md) are sorted in the same way.
 | Folder | What it holds |
 | --- | --- |
 | `terms/de/st/landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, who could follow, and who was in which Fraktion from when. |
+| `divisions/de/bund/bundestag/<day>-bundeskanzler/` | The election of the Bundeskanzler after each of the 21 elections to the Bundestag, from 15 September 1949 to 6 May 2025. One ballot each, two in 2025. |
 | `divisions/de/st/landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
 | `divisions/de/st/landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
 | `divisions/de/st/landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
@@ -102,6 +125,39 @@ The bundle says which parties stood with Bezirkslisten (`[[lists]]` in `election
 elections from 1990 to 2016 it is typed in from the reports. For 1990 to 2001 only the parties
 that got seats are named there, so a party without seats is not on record.
 
+The 21 elections to the Bundestag from 1949 to 2025 were built by `makers/de/bund/bundestag.py`
+from two files of the Bundeswahlleiterin: the final results per Wahlkreis of all elections
+(`btw_kerg.zip`, one table per election, kept in `as_found/`) and the table of votes and seats per
+Land since 1949 (`btw_ab49_datenbank_ergebnisse.csv`, kept in `official/`). The maker checks both
+checksums, that every line of a table adds up, that every Land is the sum of its Wahlkreise, and
+that the table agrees with the second file in every Land. Two lines do not add up, and the
+publisher says so: in Sankt Wendel there are 80 more voters than second votes in 1980 and one
+more in 1983. The bundle keeps the published numbers.
+
+- Which party a column of a table is follows from the second file: the column and a line of that
+  file have the same votes in every Land, and the line names the party, with the name it had in
+  that year. No name is typed in. A party that changed its name has a slug per name (`pds`,
+  `linkspartei-pds`, `linke`), as in the other bundles.
+- The votes for candidates of no party are published as one sum per Wahlkreis. They are the
+  option `andere-kreiswahlvorschlaege`, so two such candidates in one Wahlkreis cannot be told
+  apart.
+- In 1949 a voter had one vote (section `stimme`). Until 1987 the tables are the Bundesgebiet
+  without Berlin; the members for Berlin were not elected by the voters.
+- The tables until 2002 write `0` both for no votes and for a party that did not stand, so a row
+  of votes is written only for a count above 0.
+- The election of 2021 was repeated in parts of Berlin on 11 February 2024. `2021-09-26/` is the
+  result as it stood in 2021, `2024-02-11/` the result after the repeat. The second file gives
+  the seats after the repeat only, so `2021-09-26/` has no `official/`.
+- The table of 2025 and the second file name the Datenlizenz Deutschland 2.0. The earlier tables
+  name no licence; the imprint of the publisher allows passing them on with the source named.
+
+The elections of the Bundeskanzler are typed in from the Datenhandbuch of the Bundestag in
+`makers/de/bund/bundeskanzler.py`, each with its page: 1949 to 1987 from the edition 1949 to 1999,
+1991 to 2025 from chapter 6.1 as it stood on 14 January 2026. The maker checks that the counts of
+every ballot add up to the votes cast. Invalid papers, the votes cast, the votes needed and the
+papers of the members for Berlin, who had no vote until 1990, stand in the note of each record.
+The four elections in the middle of a term (1963, 1966, 1974, 1982) are not recorded.
+
 The seats of these nine elections are typed in from the final reports of the
 Landeswahlleiter and stand in `official/README.md`, with the report and the page they
 were read on. The report itself is kept in `official/` for 1999, 2016, 2021 and 2023,
@@ -116,15 +172,21 @@ uv run python makers/convert_schema3.py <old archive> <old golden tests>
 uv run python makers/de/mv/landtag.py <folder with the published files>
 uv run python makers/de/be/abgeordnetenhaus.py <folder with the workbooks and reports>
 uv run python makers/de/st/landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
+uv run python makers/de/bund/bundestag.py <folder with the two files of the Bundeswahlleiterin>
+uv run python makers/de/bund/bundeskanzler.py
 ```
 
 ## Parties
 
-`parties/de/de.bund.json` lists parties that have stood in German elections, by slug.
+`parties/de/de.bund.json` lists parties that have stood in German elections, by slug. The
+parties of the elections to the Bundestag are added by their maker, under the short name of the
+publisher; the full name is given where a table has it, which is from 2017 on.
 
 ## Places
 
 `places/de/de.be.json` names the Bezirke of Berlin, before and since the reform of 2001.
+`places/de/de.bund.json` names the Länder and the Wahlkreise of the elections to the Bundestag,
+one list per set of Wahlkreise, written as the publisher writes them.
 `places/uk/uk.union.json` names the countries, the regions and the constituencies of the
 United Kingdom, those of 2010 to 2019 and those of 2024. The bundles of the House of Commons
 have two hierarchies: `electoral` groups the constituencies by country, `regional` by the

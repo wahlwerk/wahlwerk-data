@@ -1,0 +1,23 @@
+schema = 5
+body = "de.bund.bundestag"
+date = 2013-09-22
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = []
+hierarchies = ["electoral"]
+
+[source]
+publisher = "Die Bundeswahlleiterin"
+title = "Wahl zum 18. Deutschen Bundestag (22. September 2013): Endgültige Ergebnisse der Erst- und Zweitstimmen sowie der Vorperiode nach Wahlkreisen"
+url = "https://www.bundeswahlleiterin.de/dam/jcr/ce2d2b6a-f211-4355-8eea-355c98cd4e47/btw_kerg.zip"
+licence = "not stated in the file; the publisher allows reproduction and distribution with the source named (https://www.bundeswahlleiterin.de/info/impressum.html)"
+attribution = "© Der Bundeswahlleiter, Wiesbaden 2016; Wahl zum 18. Deutschen Bundestag (22. September 2013): Endgültige Ergebnisse der Erst- und Zweitstimmen sowie der Vorperiode nach Wahlkreisen; Datensatz: https://www.bundeswahlleiterin.de/dam/jcr/ce2d2b6a-f211-4355-8eea-355c98cd4e47/btw_kerg.zip, btw2013_kerg.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlkreis umgeformt)."
+retrieved = 2026-12-30
+sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
+
+[build]
+maker = "makers/de/bund/bundestag.py"
+made_from = "btw2013_kerg.csv in btw_kerg.zip, kept in as_found"
+sha256_made_from = "af1d7f449974be160ffbbcc359bee00b73fb538a279f7ded5ea99b5b13bfcfbe"
+made_on = 2026-12-30
+note = ""

@@ -1,0 +1,23 @@
+schema = 5
+body = "de.bund.bundestag"
+date = 2024-02-11
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = []
+hierarchies = ["electoral"]
+
+[source]
+publisher = "Die Bundeswahlleiterin"
+title = "Bundestagswahl 2021 (Wiederholung in Teilen Berlins): Amtliches Endergebnis"
+url = "https://www.bundeswahlleiterin.de/dam/jcr/ce2d2b6a-f211-4355-8eea-355c98cd4e47/btw_kerg.zip"
+licence = "not stated in the file; the publisher allows reproduction and distribution with the source named (https://www.bundeswahlleiterin.de/info/impressum.html)"
+attribution = "© Die Bundeswahlleiterin; Bundestagswahl 2021 (Wiederholung in Teilen Berlins): Amtliches Endergebnis; Datensatz: https://www.bundeswahlleiterin.de/dam/jcr/ce2d2b6a-f211-4355-8eea-355c98cd4e47/btw_kerg.zip, btw2021-w_kerg.csv; die Daten wurden geändert (in eine lange Tabelle je Wahlkreis umgeformt)."
+retrieved = 2026-12-30
+sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
+
+[build]
+maker = "makers/de/bund/bundestag.py"
+made_from = "btw2021-w_kerg.csv in btw_kerg.zip, kept in as_found"
+sha256_made_from = "ac5d62cc9df7c681cb39baecb6602a8a766e43fea3000c50fb434225cc007ca8"
+made_on = 2026-12-30
+note = "The result of the election of 26 September 2021 after it was repeated in parts of Berlin on 11 February 2024: the counts of the Wahlkreise outside Berlin are those of 2021."
