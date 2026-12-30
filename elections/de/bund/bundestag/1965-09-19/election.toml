@@ -19,7 +19,7 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw1965_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "a6894bbc95b7458cafd34ff86b4680ea9aac1935a9caccff7a4c6e27be3a5f6f"
-made_on = 2026-12-30
+made_on = 2026-12-31
 note = "The file writes 0 both for no votes and for a party that did not stand; a row of votes is written only for a count above 0."
 
 [[lists]]

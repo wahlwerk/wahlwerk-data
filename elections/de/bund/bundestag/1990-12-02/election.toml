@@ -19,7 +19,7 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw1990_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "f12e7318c7ce0737994568327c72a13ef55f63eba0680a637bcf67a57ec38b9c"
-made_on = 2026-12-30
+made_on = 2026-12-31
 note = "The hierarchy wahlgebiet puts every Wahlkreis in the western or the eastern part of the country, in which the 5 % were asked for: eastern are the five Länder that joined in 1990 and the Wahlkreise 257 to 261 of Berlin, which the table names after Bezirke of the eastern half of the city; no file of the publisher says so. The file writes 0 both for no votes and for a party that did not stand; a row of votes is written only for a count above 0."
 
 [[lists]]

@@ -1,7 +1,7 @@
 schema = 5
 body = "de.bund.bundestag"
 date = 2017-09-24
-kinds = ["eligible", "voters", "invalid", "votes"]
+kinds = ["eligible", "voters", "invalid", "votes", "population"]
 sections = ["erststimme", "zweitstimme"]
 channels = []
 hierarchies = ["electoral"]
@@ -19,8 +19,8 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw2017_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "d5d5009b8cbe5cc2e4a75760a057bda2b29f656a41b157e28557aa47b0e34c4f"
-made_on = 2026-12-30
-note = ""
+made_on = 2026-12-31
+note = "The rows of the kind population are the German population of each Land on 2016-06-30, by which the seats were divided among the Länder: Der Bundeswahlleiter, Endgültige Sitzberechnung und Verteilung der Mandate bei der Bundestagswahl 2017, https://www.bundeswahlleiterin.de/dam/jcr/dd81856b-7711-4d9f-98dd-91631ddbc37f/btw17_sitzberechnung.pdf, retrieved 2026-12-30, SHA-256 763faba31a5dfb12c423c3be11fcda909c60a045eafcaf6b37fb09d4547fe979, kept in official. They are in makers/de/bund/population.csv, read from the text of that file."
 
 [[lists]]
 level = "land"

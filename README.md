@@ -18,7 +18,7 @@ file.
 | `elections/de/be/abgeordnetenhaus/2021-09-26/` | Abgeordnetenhaus von Berlin | final, repeated in 2023 | Wahlbezirk | 167042 |
 | `elections/de/be/abgeordnetenhaus/2023-02-12/` | Abgeordnetenhaus von Berlin, repeat of the election of 2021 | final | Wahlbezirk | 162784 |
 | `elections/de/be/abgeordnetenhaus/2026-09-20/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 113077 |
-| `elections/de/bund/bundestag/1949-08-14/` | Deutscher Bundestag | final, one vote per voter | Wahlkreis | 2375 |
+| `elections/de/bund/bundestag/1949-08-14/` | Deutscher Bundestag | final, one vote per voter | Wahlkreis | 2376 |
 | `elections/de/bund/bundestag/1953-09-06/` | Deutscher Bundestag | final | Wahlkreis | 4800 |
 | `elections/de/bund/bundestag/1957-09-15/` | Deutscher Bundestag | final | Wahlkreis | 4912 |
 | `elections/de/bund/bundestag/1961-09-17/` | Deutscher Bundestag | final | Wahlkreis | 4219 |
@@ -35,10 +35,10 @@ file.
 | `elections/de/bund/bundestag/2002-09-22/` | Deutscher Bundestag | final | Wahlkreis | 7438 |
 | `elections/de/bund/bundestag/2005-09-18/` | Deutscher Bundestag | final | Wahlkreis | 7011 |
 | `elections/de/bund/bundestag/2009-09-27/` | Deutscher Bundestag | final | Wahlkreis | 7805 |
-| `elections/de/bund/bundestag/2013-09-22/` | Deutscher Bundestag | final | Wahlkreis | 9004 |
-| `elections/de/bund/bundestag/2017-09-24/` | Deutscher Bundestag | final | Wahlkreis | 9464 |
-| `elections/de/bund/bundestag/2021-09-26/` | Deutscher Bundestag | final, repeated in parts of Berlin in 2024 | Wahlkreis | 11486 |
-| `elections/de/bund/bundestag/2024-02-11/` | Deutscher Bundestag, the election of 2021 after the repeat in parts of Berlin | final | Wahlkreis | 11486 |
+| `elections/de/bund/bundestag/2013-09-22/` | Deutscher Bundestag | final | Wahlkreis | 9020 |
+| `elections/de/bund/bundestag/2017-09-24/` | Deutscher Bundestag | final | Wahlkreis | 9480 |
+| `elections/de/bund/bundestag/2021-09-26/` | Deutscher Bundestag | final, repeated in parts of Berlin in 2024 | Wahlkreis | 11502 |
+| `elections/de/bund/bundestag/2024-02-11/` | Deutscher Bundestag, the election of 2021 after the repeat in parts of Berlin | final | Wahlkreis | 11502 |
 | `elections/de/bund/bundestag/2025-02-23/` | Deutscher Bundestag | final | Wahlkreis | 8541 |
 | `elections/de/mv/landtag/1990-10-14/` | Landtag Mecklenburg-Vorpommern | final, without Briefwahl | Gemeinde | 19440 |
 | `elections/de/mv/landtag/1994-10-16/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 49908 |
@@ -141,7 +141,20 @@ more in 1983. The bundle keeps the published numbers.
   `linkspartei-pds`, `linke`), as in the other bundles.
 - The votes for candidates of no party are published as one sum per Wahlkreis. They are the
   option `andere-kreiswahlvorschlaege`, so two such candidates in one Wahlkreis cannot be told
-  apart.
+  apart. In one Wahlkreis that decides the seat: in Göppingen in 1949 the sum of two groups is
+  larger than the votes of the winner. There the maker writes the two counts in place of the
+  sum, after a volume of the Statistisches Landesamt Baden-Württemberg of 1953 that the note of
+  the bundle names.
+- The bundle of 1949 has a second tree, `units/laender_1949.csv`, with the three Länder the
+  south-west was then: Württemberg-Baden (`de.wb`), Baden (`de.bd`) and
+  Württemberg-Hohenzollern (`de.wh`). The law of 1949 divided the seats in each of them; the
+  publisher gives them as Baden-Württemberg. Which Wahlkreis lay where is from the Statistische
+  Berichte of 1949 and the same volume of 1953, both scans, read on the page.
+- The bundles of 2013, 2017 and 2021 and the one after the repeat have rows of the kind
+  `population` at each Land: its German population on the day the seat calculation of the
+  Bundeswahlleiter names, by which the 598 seats were first divided among the Länder. The
+  numbers are in `makers/de/bund/population.csv`, read from the text of the seat calculation,
+  which is kept in `official/`. The maker raises when they do not add up to the printed sum.
 - In 1949 a voter had one vote (section `stimme`). Until 1987 the tables are the Bundesgebiet
   without Berlin; the members for Berlin were not elected by the voters.
 - The published seats of every Land and party, and how many of them were won in a Wahlkreis, are
@@ -156,8 +169,12 @@ more in 1983. The bundle keeps the published numbers.
 - The tables until 2002 write `0` both for no votes and for a party that did not stand, so a row
   of votes is written only for a count above 0.
 - The election of 2021 was repeated in parts of Berlin on 11 February 2024. `2021-09-26/` is the
-  result as it stood in 2021, `2024-02-11/` the result after the repeat. The second file gives
-  the seats after the repeat only, so `2021-09-26/` has no `official/`.
+  result as it stood in 2021, `2024-02-11/` the result after the repeat. The second file has
+  one set of lines for both: the votes are those after the repeat, the seats per Land those of
+  2021 (736), and only the seats of the whole country are those after the repeat (735). So
+  `seats.csv` of `2021-09-26/` is read from the second file, and `seats.csv` of `2024-02-11/`
+  from the seat calculation after the repeat, through `makers/de/bund/seats_2024-02-11.csv`;
+  the maker raises when a party does not add up to its seats of the whole country.
 - The table of 2025 and the second file name the Datenlizenz Deutschland 2.0. The earlier tables
   name no licence; the imprint of the publisher allows passing them on with the source named.
 

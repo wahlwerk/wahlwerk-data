@@ -14,7 +14,8 @@ What the bundle says about a table:
   Länder in ``de.bund`` (hierarchy ``electoral``). The numbers start anew with every new
   set of Wahlkreise, so a unit id means a Wahlkreis only together with the election.
 - The Länder are those of the table. For 1949 the publisher already gives the south-west as
-  one Land, and until 1987 the table is the Bundesgebiet without Berlin.
+  one Land, and until 1987 the table is the Bundesgebiet without Berlin. The three Länder
+  the south-west was in 1949 are a second hierarchy of that bundle, ``laender_1949``.
 - In 1949 a voter had one vote, the section ``stimme``. From 1953 there are ``erststimme``
   and ``zweitstimme``.
 - A party is an option. Which party a column is follows from the second file: the column and
@@ -23,6 +24,10 @@ What the bundle says about a table:
 - The votes for candidates of no party and of groups of voters are published as one sum per
   Wahlkreis. They are the option ``andere-kreiswahlvorschlaege``, which has no party.
 - Votes are not published by the way they were cast, so no row has a channel.
+- For 2013, 2017 and 2021 the seats were first divided among the Länder by their German
+  population. It is a count of its own kind, ``population``, at each Land, taken from the
+  seat calculation of the Bundeswahlleiter, which is kept in ``official``. The numbers are
+  in ``population.csv`` beside this file, read from the text of those files.
 
 The tables until 2002 write ``0`` both for no votes and for a party that did not stand, so a
 row of votes is written only for a count above 0. From 2005 an empty cell says that the
@@ -63,6 +68,14 @@ URLS = {
 SHA256 = {
     ARCHIVE: "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512",
     OVERVIEW: "9efffc24b559679ade291d8da63462e5523b43ac62064e759737c3ae01418484",
+    "20131009_erl_sitzzuteilung.pdf": (
+        "6dcd208f7fef7d5377fb236e942501261ff674f55a62ef0aa615678083f6106a"
+    ),
+    "btw17_sitzberechnung.pdf": "763faba31a5dfb12c423c3be11fcda909c60a045eafcaf6b37fb09d4547fe979",
+    "btw21_sitzberechnung.pdf": "be2562538168c548b33bd6c946245184eee766d0e0e4357ab5a9cb28c5a6f280",
+    "w-btw21_sitzberechnung.pdf": (
+        "f94aa05af6a1ca52347eae5c5d8da7449466934f1243ede6d4eb9fe9e55a107b"
+    ),
 }
 RETRIEVED = date(2026, 12, 30)
 PUBLISHER = "Die Bundeswahlleiterin"
@@ -182,6 +195,90 @@ BERLIN_OST = range(257, 262)
 
 SEATS = "seats.csv"  # the seats per Land of the second file, written by the maker
 
+# In 1949 the south-west was three Länder, and the law divided the seats in each of them. The
+# table gives them as one Land and numbers their Wahlkreise as in 1953. Which Wahlkreis lay
+# in which Land: Statistisches Amt des Vereinigten Wirtschaftsgebietes, Statistische Berichte
+# VIII/5/1 of 1 August 1949, Anlage 1 (20, 7 and 6 Wahlkreise), and for the numbers of 1953
+# Statistisches Landesamt Baden-Württemberg, Statistik von Baden-Württemberg, Band 10, Die
+# Wahl zum ersten Bundestag am 14. August 1949, Stuttgart 1953, pp. II-III. Both are scans.
+DAY_LAENDER_1949 = date(1949, 8, 14)
+TREE_1949 = "laender_1949"
+LAENDER_1949 = {
+    "de.wb": ("Württemberg-Baden", range(163, 183)),
+    "de.bd": ("Baden", range(183, 190)),
+    "de.wh": ("Württemberg-Hohenzollern", range(190, 196)),
+}
+VOLUME_1949 = (
+    "Statistisches Landesamt Baden-Württemberg, Statistik von Baden-Württemberg, Band 10, "
+    "Die Wahl zum ersten Bundestag am 14. August 1949, Stuttgart 1953, "
+    "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/"
+    "BWHeft_derivate_00023468/010_2611_49001.pdf, retrieved 2026-12-31, SHA-256 "
+    "5797b07d8edaa2d096d47bac00ee0377b5ab602e5ce04bab0275441c011281b6"
+)
+# The one sum of a Wahlkreis for all candidates of no party hides who led where two of them
+# stood. Where that decides the seat, the sum is written as the counts of the two. Göppingen
+# 1949: the sum of 35 034 leads, the CDU with 27 503 won (VOLUME_1949, p. 2, footnote 3, read
+# on the page image).
+SPLIT = {
+    (date(1949, 8, 14), 169): (
+        ("freie-waehlergruppe-notgemeinschaft", 20508),
+        ("freie-waehlergruppe-dr-harzendorf", 14526),
+    )
+}
+SPLIT_NAMES = {
+    "freie-waehlergruppe-notgemeinschaft": "Freie Wählergruppe Notgemeinschaft",
+    "freie-waehlergruppe-dr-harzendorf": "Freie Wählergruppe Dr. Harzendorf",
+}
+
+
+@dataclass(frozen=True)
+class Calculation:
+    """The seat calculation of the Bundeswahlleiter for one election, as a file."""
+
+    file: str
+    address: str
+    title: str
+    counted_on: date  # the day the German population of the Länder is of
+    population: int  # the printed sum for the whole country
+
+
+# The German population of each Land is in POPULATION, read from the text of these files.
+CALCULATIONS = {
+    date(2013, 9, 22): Calculation(
+        "20131009_erl_sitzzuteilung.pdf",
+        f"{ADDRESS}/d9a0da9b-f5d1-4043-8452-bf72ed9e86b2/20131009_erl_sitzzuteilung.pdf",
+        "Aktuelle Mitteilung des Bundeswahlleiters vom 09.10.2013, Erläuterung des neuen "
+        "Verfahrens der Umrechnung von Wählerstimmen in Bundestagssitze",
+        date(2012, 12, 31),
+        74324165,
+    ),
+    date(2017, 9, 24): Calculation(
+        "btw17_sitzberechnung.pdf",
+        f"{ADDRESS}/dd81856b-7711-4d9f-98dd-91631ddbc37f/btw17_sitzberechnung.pdf",
+        "Der Bundeswahlleiter, Endgültige Sitzberechnung und Verteilung der Mandate bei der "
+        "Bundestagswahl 2017",
+        date(2016, 6, 30),
+        73377332,
+    ),
+    date(2021, 9, 26): Calculation(
+        "btw21_sitzberechnung.pdf",
+        f"{ADDRESS}/bf33c285-ee92-455a-a9c3-8d4e3a1ee4b4/btw21_sitzberechnung.pdf",
+        "Der Bundeswahlleiter, Endgültige Sitzberechnung und Verteilung der Mandate "
+        "(Bundestagswahl 2021)",
+        date(2021, 5, 31),
+        72463198,
+    ),
+    date(2024, 2, 11): Calculation(
+        "w-btw21_sitzberechnung.pdf",
+        f"{ADDRESS}/7e8265c5-5c5e-458f-9700-8a05858091aa/w-btw21_sitzberechnung.pdf",
+        "Die Bundeswahlleiterin, Endgültige Sitzberechnung und Verteilung der Mandate "
+        "(Bundestagswahl 2021 after the repeat of 11 February 2024)",
+        date(2021, 5, 31),
+        72463198,
+    ),
+}
+POPULATION = "population.csv"
+
 # Where it is on record that a party stands with a list in each Land and with none for the whole.
 LISTS_SOURCE = (
     f"{OVERVIEW}, the seats 'Landesliste' of each Land: every seat that is not won in a "
@@ -197,6 +294,8 @@ class Release:
     day: date
     member: str  # the file in the archive
     year: str = ""  # the year the second file lists the result under; empty if it does not
+    seats_year: str = ""  # the year the second file lists the seats per Land under instead
+    seats_file: str = ""  # the file beside the maker with the seats per Land instead
     parties_of: str = ""  # the table with the same columns that names the parties instead
     note: str = ""  # what the bundle should say about itself
 
@@ -599,6 +698,28 @@ def need_count(line: Line, quantity: str, section: str | None) -> int:
     return found
 
 
+def read_population(day: date) -> dict[str, int]:
+    """The German population of each Land that the seats of one election were divided by.
+
+    Raises
+    ------
+    InputError
+        If the Länder do not add up to the sum the seat calculation prints.
+    """
+    with (Path(__file__).parent / POPULATION).open(encoding="utf-8", newline="") as file:
+        found = {
+            row["unit"]: int(row["population"])
+            for row in csv.DictReader(file)
+            if row["day"] == day.isoformat()
+        }
+    if sum(found.values()) != CALCULATIONS[day].population:
+        raise InputError(
+            f"{POPULATION}, {day}: the Länder add up to {sum(found.values())}, "
+            f"the seat calculation prints {CALCULATIONS[day].population}"
+        )
+    return found
+
+
 def make_bundle(
     release: Release, table: Table, parties: dict[str, str | None], checksums: dict[str, str]
 ) -> Bundle:
@@ -625,6 +746,9 @@ def make_bundle(
         TOP: ("bund", None),
         **{area: ("wahlgebiet", TOP) for area in AREAS.values()},
     }
+    # the Länder of 1949: the three of the south-west, and every other as in the table
+    land_1949 = {number: land for land, (_, numbers) in LAENDER_1949.items() for number in numbers}
+    laender: dict[str, tuple[str, str | None]] = {TOP: ("bund", None)}
     for line in table.lines:
         if line.level != "wahlkreis":
             continue
@@ -633,6 +757,14 @@ def make_bundle(
         unit = f"{TOP}.wk.{line.number:03d}"
         units[line.land] = ("land", TOP)
         units[unit] = ("wahlkreis", line.land)
+        if release.day != DAY_LAENDER_1949:
+            then_in = line.land
+        else:
+            then_in = land_1949[line.number] if line.number in land_1949 else line.land
+            if (then_in != line.land) != (line.land == "de.bw"):
+                raise InputError(f"{release.member}: Wahlkreis {line.number} is not in {then_in}")
+        laender[then_in] = ("land", TOP)
+        laender[unit] = ("wahlkreis", then_in)
         is_east = line.land in LAENDER_OST or (line.land == "de.be" and line.number in BERLIN_OST)
         areas[unit] = ("wahlkreis", AREAS["ost" if is_east else "west"])
         for kind in ("eligible", "voters"):
@@ -653,10 +785,33 @@ def make_bundle(
                 options[option] = parties[name]
                 if section == table.sections[-1] and found and parties[name]:
                     with_lists.add(option)
+            if (release.day, line.number) in SPLIT:
+                parts = SPLIT[(release.day, line.number)]
+                if OTHERS not in votes or votes[OTHERS] != sum(count for _, count in parts):
+                    raise InputError(
+                        f"{release.member}: Wahlkreis {line.number} does not have the sum of "
+                        f"{sum(count for _, count in parts)} that is on record to split"
+                    )
+                del votes[OTHERS]
+                stood.remove(OTHERS)
+                for option, count in parts:
+                    votes[option] = count
+                    stood.add(option)
+                    options[option] = None
             rows += [
                 TallyRow(unit, "votes", section, None, option, votes[option])
                 for option in sorted(stood)
             ]
+    population = read_population(release.day) if release.day in CALCULATIONS else {}
+    if population and set(population) != {
+        unit for unit, (level, _) in units.items() if level == "land"
+    }:
+        raise InputError(f"{POPULATION}, {release.day}: the Länder are not those of the table")
+    rows += [
+        TallyRow(unit, "population", None, None, None, count)
+        for unit, count in sorted(population.items())
+    ]
+    calculation = CALCULATIONS[release.day] if release.day in CALCULATIONS else None
     licence = (
         "dl-de/by-2-0"
         if table.states_licence
@@ -667,7 +822,7 @@ def make_bundle(
     return Bundle(
         body=BODY,
         day=release.day,
-        kinds=("eligible", "voters", "invalid", "votes"),
+        kinds=("eligible", "voters", "invalid", "votes", *(("population",) if population else ())),
         sections=table.sections,
         channels=(),
         tally=Tally(rows),
@@ -677,6 +832,11 @@ def make_bundle(
             **(
                 {"wahlgebiet": Hierarchy("wahlgebiet", areas)}
                 if release.day == DAY_TWO_AREAS
+                else {}
+            ),
+            **(
+                {TREE_1949: Hierarchy(TREE_1949, laender)}
+                if release.day == DAY_LAENDER_1949
                 else {}
             ),
         },
@@ -711,6 +871,27 @@ def make_bundle(
                     "city; no file of the publisher says so."
                     if release.day == DAY_TWO_AREAS
                     else "",
+                    f"The hierarchy {TREE_1949} has the Länder of 1949: the table gives the "
+                    "south-west as one Land, Baden-Württemberg, and numbers its Wahlkreise as "
+                    "in 1953. 163 to 182 are Württemberg-Baden (de.wb), 183 to 189 Baden "
+                    "(de.bd), 190 to 195 Württemberg-Hohenzollern (de.wh), after Statistische "
+                    "Berichte VIII/5/1 of 1 August 1949 of the Statistisches Amt des "
+                    f"Vereinigten Wirtschaftsgebietes and {VOLUME_1949}. In Wahlkreis 169, "
+                    "Göppingen, the table gives 35034 votes for the candidates of no party as "
+                    "one sum; they are written as the 20508 of the Freie Wählergruppe "
+                    "Notgemeinschaft and the 14526 of the Freie Wählergruppe Dr. Harzendorf "
+                    "(the same volume, p. 2, footnote 3), so that the candidate of the CDU "
+                    "with 27503 leads, who won the seat."
+                    if release.day == DAY_LAENDER_1949
+                    else "",
+                    f"The rows of the kind population are the German population of each "
+                    f"Land on {calculation.counted_on.isoformat()}, by which the seats were "
+                    f"divided among the Länder: {calculation.title}, {calculation.address}, "
+                    f"retrieved {RETRIEVED}, SHA-256 {SHA256[calculation.file]}, kept in "
+                    f"official. They are in makers/de/bund/{POPULATION}, read from the text "
+                    "of that file."
+                    if calculation
+                    else "",
                     "The file writes 0 both for no votes and for a party that did not stand; "
                     "a row of votes is written only for a count above 0."
                     if not table.says_who_stood
@@ -732,6 +913,38 @@ def check_day(release: Release, table: Table) -> None:
         raise InputError(f"{release.member}: the table is of {day}, not of {release.day}")
 
 
+def read_seats(release: Release, entries: dict[str, Entry]) -> list[str]:
+    """The lines of the seats per Land from the file beside the maker.
+
+    Raises
+    ------
+    InputError
+        If the seats of a party do not add up to its seats in the whole country in the
+        second file.
+    """
+    path = Path(__file__).parent / release.seats_file
+    with path.open(encoding="utf-8", newline="") as file:
+        found = list(csv.DictReader(file))
+    lines = []
+    for party, entry in sorted(entries.items()):
+        mine = [row for row in found if row["option"] == party]
+        total = sum(int(row["seats"]) for row in mine)
+        key = (TOP, "Sitze einschl. Abgeordnete BE", "Gesamt")
+        if total != (entry.seats[key] if key in entry.seats else 0):
+            raise InputError(
+                f"{release.seats_file}: {party} has {total} seats, the second file gives "
+                f"{entry.seats[key] if key in entry.seats else 0}"
+            )
+        for row in mine:
+            numbers = [int(row[name]) for name in ("seats", "seats_wahlkreis", "seats_list")]
+            if numbers[0] != numbers[1] + numbers[2]:
+                raise InputError(f"{release.seats_file}: {row} does not add up")
+            lines.append(f"{row['unit']},{party}," + ",".join(str(number) for number in numbers))
+    if {row["option"] for row in found} - set(entries):
+        raise InputError(f"{release.seats_file}: an option is not in the second file")
+    return lines
+
+
 def write_official(
     release: Release, entries: dict[str, Entry], overview: Path, target: Path
 ) -> None:
@@ -750,6 +963,33 @@ def write_official(
     """
     (target / "official").mkdir()
     shutil.copyfile(overview, target / "official" / OVERVIEW)
+    # The second file has one set of lines for 2021. Their votes are those after the repeat
+    # of 2024, their seats per Land those of 2021.
+    remark = ""
+    if release.seats_year:
+        remark = (
+            f"\nThe file lists this election and its repeat in parts of Berlin on 11 February "
+            f"2024 as one, the year {release.seats_year}. The votes of these lines are those "
+            "after the\nrepeat. The seats per Land are those of this election, 736 in all; "
+            "only the seats\nof the whole country 'einschl. Abgeordnete BE' are those after "
+            "the repeat, 735.\n"
+        )
+    if release.seats_file:
+        remark = (
+            "\nFor this election the lines give the seats per Land as they were before the "
+            f"repeat. `{SEATS}`\nis therefore not read from them but from the seat calculation "
+            f"after the repeat,\n`{CALCULATIONS[release.day].file}` (6.1.5 and 6.1.6), through "
+            f"`makers/de/bund/{release.seats_file}`.\nFor every party they add up to the seats "
+            "of the whole country 'einschl. Abgeordnete BE'\nof the lines.\n"
+        )
+    if release.day in CALCULATIONS:
+        calculation = CALCULATIONS[release.day]
+        remark += (
+            f"\n`{calculation.file}`: {calculation.title}, <{calculation.address}>,\n"
+            f"retrieved {RETRIEVED}, SHA-256 `{SHA256[calculation.file]}`. The file is "
+            "unchanged. It is the\ncalculation of the seats step by step, and the source of "
+            "the German population of the Länder.\n"
+        )
     # the columns of seats in the whole country that this election fills, without those
     # that count the women among the members
     kinds = sorted(
@@ -775,18 +1015,22 @@ def write_official(
         f"election to the Bundestag since 1949 per Land, <{URLS[OVERVIEW]}>, retrieved\n"
         f"{RETRIEVED}, SHA-256 `{SHA256[OVERVIEW]}`. The file is unchanged. Datenlizenz\n"
         f"Deutschland Namensnennung Version 2.0, <{LICENCE_URL}>.\n\n"
-        f"The lines of the year {release.year} are the result of this election. The seats in\n"
+        f"The lines of the year {release.year or release.seats_year} are the result of this "
+        "election. The seats in\n"
         "the whole country, read from them by the maker, with the columns named as in the\n"
         "file (BE: the members for Berlin, who until 1990 were not elected by the voters):\n\n"
         + "\n".join(table)
         + f"\n\n`{SEATS}` holds the seats per Land as the maker read them from these lines, with\n"
         "the keys of the bundle: the Land, the option, its seats there, and how many of them\n"
-        "were won in a Wahlkreis and how many came from the list of the Land.\n",
+        "were won in a Wahlkreis and how many came from the list of the Land.\n" + remark,
         encoding="utf-8",
         newline="\n",
     )
     # the same per Land, for whoever compares a run with the published seats
     lines = ["unit,option,seats,seats_wahlkreis,seats_list"]
+    if release.seats_file:
+        lines += read_seats(release, entries)
+        entries = {}
     for party, entry in sorted(entries.items()):
         for unit in sorted({unit for unit, _, _ in entry.seats if unit != TOP}):
             total, won, listed = (
@@ -864,17 +1108,20 @@ def make(
     write_bundle(bundle, target)
     (target / "as_found").mkdir()
     (target / "as_found" / release.member).write_bytes(data)
-    if release.year:
+    if release.year or release.seats_year:
         by_party = {str(slugs[column]): entry for column, entry in found.items()}
         for entry in entries:
             if entry.name in OVERVIEW_OTHERS:
                 by_party[OTHERS] = entry
         write_official(release, by_party, overview, target)
+    if release.day in CALCULATIONS:
+        name = CALCULATIONS[release.day].file
+        (target / "official" / name).write_bytes(read_checked(overview.parent / name))
     back = read_bundle(target)
     if back.tally.rows != bundle.tally.rows or back.options != bundle.options:
         raise InputError(f"{target}: the bundle does not read back as written")
     print(  # noqa: T201
-        f"{release.day}: {len(back.tally)} rows, {len(back.tally.get_units())} Wahlkreise, "
+        f"{release.day}: {len(back.tally)} rows, {len(back.tally.get_units())} units, "
         f"{len(names)} parties matched, written to {target}"
     )
     # From 2017 the heading of a column is the full name of the party. The table after the
@@ -892,6 +1139,8 @@ def make(
         if line.level == "wahlkreis" and line.land is not None:
             places[line.land] = LAND_NAMES[line.land]
             places[f"{TOP}.wk.{line.number:03d}"] = line.name
+    if release.day == DAY_LAENDER_1949:
+        places.update({unit: name for unit, (name, _) in LAENDER_1949.items()})
     return parties, places
 
 
@@ -961,8 +1210,16 @@ RELEASES = (
     Release(date(2009, 9, 27), "btw2009_kerg.csv", "2009"),
     Release(date(2013, 9, 22), "btw2013_kerg.csv", "2013"),
     Release(date(2017, 9, 24), "btw2017_kerg.csv", "2017"),
-    Release(date(2021, 9, 26), "btw2021_kerg.csv", parties_of="btw2021-w_kerg.csv"),
-    Release(date(2024, 2, 11), "btw2021-w_kerg.csv", "2021", note=REPEAT),
+    Release(
+        date(2021, 9, 26), "btw2021_kerg.csv", parties_of="btw2021-w_kerg.csv", seats_year="2021"
+    ),
+    Release(
+        date(2024, 2, 11),
+        "btw2021-w_kerg.csv",
+        "2021",
+        seats_file="seats_2024-02-11.csv",
+        note=REPEAT,
+    ),
     Release(date(2025, 2, 23), "btw2025_kerg.csv", "2025"),
 )
 

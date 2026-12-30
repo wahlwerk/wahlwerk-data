@@ -1,7 +1,7 @@
 schema = 5
 body = "de.bund.bundestag"
 date = 2013-09-22
-kinds = ["eligible", "voters", "invalid", "votes"]
+kinds = ["eligible", "voters", "invalid", "votes", "population"]
 sections = ["erststimme", "zweitstimme"]
 channels = []
 hierarchies = ["electoral"]
@@ -19,8 +19,8 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw2013_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "af1d7f449974be160ffbbcc359bee00b73fb538a279f7ded5ea99b5b13bfcfbe"
-made_on = 2026-12-30
-note = ""
+made_on = 2026-12-31
+note = "The rows of the kind population are the German population of each Land on 2012-12-31, by which the seats were divided among the Länder: Aktuelle Mitteilung des Bundeswahlleiters vom 09.10.2013, Erläuterung des neuen Verfahrens der Umrechnung von Wählerstimmen in Bundestagssitze, https://www.bundeswahlleiterin.de/dam/jcr/d9a0da9b-f5d1-4043-8452-bf72ed9e86b2/20131009_erl_sitzzuteilung.pdf, retrieved 2026-12-30, SHA-256 6dcd208f7fef7d5377fb236e942501261ff674f55a62ef0aa615678083f6106a, kept in official. They are in makers/de/bund/population.csv, read from the text of that file."
 
 [[lists]]
 level = "land"

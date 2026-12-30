@@ -22,3 +22,7 @@ file (BE: the members for Berlin, who until 1990 were not elected by the voters)
 `seats.csv` holds the seats per Land as the maker read them from these lines, with
 the keys of the bundle: the Land, the option, its seats there, and how many of them
 were won in a Wahlkreis and how many came from the list of the Land.
+
+`btw17_sitzberechnung.pdf`: Der Bundeswahlleiter, Endgültige Sitzberechnung und Verteilung der Mandate bei der Bundestagswahl 2017, <https://www.bundeswahlleiterin.de/dam/jcr/dd81856b-7711-4d9f-98dd-91631ddbc37f/btw17_sitzberechnung.pdf>,
+retrieved 2026-12-30, SHA-256 `763faba31a5dfb12c423c3be11fcda909c60a045eafcaf6b37fb09d4547fe979`. The file is unchanged. It is the
+calculation of the seats step by step, and the source of the German population of the Länder.

@@ -1,7 +1,7 @@
 schema = 5
 body = "de.bund.bundestag"
 date = 2024-02-11
-kinds = ["eligible", "voters", "invalid", "votes"]
+kinds = ["eligible", "voters", "invalid", "votes", "population"]
 sections = ["erststimme", "zweitstimme"]
 channels = []
 hierarchies = ["electoral"]
@@ -19,8 +19,8 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw2021-w_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "ac5d62cc9df7c681cb39baecb6602a8a766e43fea3000c50fb434225cc007ca8"
-made_on = 2026-12-30
-note = "The result of the election of 26 September 2021 after it was repeated in parts of Berlin on 11 February 2024: the counts of the Wahlkreise outside Berlin are those of 2021."
+made_on = 2026-12-31
+note = "The result of the election of 26 September 2021 after it was repeated in parts of Berlin on 11 February 2024: the counts of the Wahlkreise outside Berlin are those of 2021. The rows of the kind population are the German population of each Land on 2021-05-31, by which the seats were divided among the Länder: Die Bundeswahlleiterin, Endgültige Sitzberechnung und Verteilung der Mandate (Bundestagswahl 2021 after the repeat of 11 February 2024), https://www.bundeswahlleiterin.de/dam/jcr/7e8265c5-5c5e-458f-9700-8a05858091aa/w-btw21_sitzberechnung.pdf, retrieved 2026-12-30, SHA-256 f94aa05af6a1ca52347eae5c5d8da7449466934f1243ede6d4eb9fe9e55a107b, kept in official. They are in makers/de/bund/population.csv, read from the text of that file."
 
 [[lists]]
 level = "land"

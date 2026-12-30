@@ -19,7 +19,7 @@ sha256 = "02e7077f9358c9ef408741ee5d17123a43c28ea766b26a7ab338c08fcaeb7512"
 maker = "makers/de/bund/bundestag.py"
 made_from = "btw2009_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "6d6ea227b02a7407c594634f335b64604f1e4ec64686996cb21b4c24010a2e89"
-made_on = 2026-12-30
+made_on = 2026-12-31
 note = ""
 
 [[lists]]

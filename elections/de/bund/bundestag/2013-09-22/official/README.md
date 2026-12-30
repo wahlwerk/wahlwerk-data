@@ -20,3 +20,7 @@ file (BE: the members for Berlin, who until 1990 were not elected by the voters)
 `seats.csv` holds the seats per Land as the maker read them from these lines, with
 the keys of the bundle: the Land, the option, its seats there, and how many of them
 were won in a Wahlkreis and how many came from the list of the Land.
+
+`20131009_erl_sitzzuteilung.pdf`: Aktuelle Mitteilung des Bundeswahlleiters vom 09.10.2013, Erläuterung des neuen Verfahrens der Umrechnung von Wählerstimmen in Bundestagssitze, <https://www.bundeswahlleiterin.de/dam/jcr/d9a0da9b-f5d1-4043-8452-bf72ed9e86b2/20131009_erl_sitzzuteilung.pdf>,
+retrieved 2026-12-30, SHA-256 `6dcd208f7fef7d5377fb236e942501261ff674f55a62ef0aa615678083f6106a`. The file is unchanged. It is the
+calculation of the seats step by step, and the source of the German population of the Länder.
