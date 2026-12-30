@@ -1,6 +1,7 @@
 """Turn the bundles of schema 3 into the bundle format of wahlwerk (schema 5).
 
-Run it with ``uv run python makers/convert_schema3.py <old archive> <old golden tests>``.
+Run it with ``uv run python makers/convert_schema3.py <old archive> <old golden tests>``,
+or with old folders such as ``be/2026`` after them to convert only these.
 For every election it reads the old bundle, writes the new one, reads the new one back
 with the engine and compares the two count by count. Any difference stops the run.
 
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from wahlwerk.errors import InputError
 from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
-from wahlwerk.model import Hierarchy, Tally, TallyRow
+from wahlwerk.model import Hierarchy, ListsPerUnit, Tally, TallyRow
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -42,6 +43,18 @@ ELECTIONS: dict[str, tuple[str, date, str | None]] = {
     "mv/2026": ("de.mv.landtag", date(2026, 9, 20), None),
     "st/2021": ("de.st.landtag", date(2021, 6, 6), "de.landtag.st.2021"),
     "st/2026": ("de.st.landtag", date(2026, 9, 6), "de.landtag.st.2026"),
+}
+
+# Old folder -> who stood with a list per unit. The old format had no place for it, so it is
+# read from the published workbook, which lies in as_found/ of the bundle.
+LISTS: dict[str, tuple[ListsPerUnit, ...]] = {
+    "be/2026": (
+        ListsPerUnit(
+            level="bezirk",
+            parties=frozenset({"cdu", "spd", "linke", "heimat", "bergpartei"}),
+            source="DL_BE_AGHBVV2026.xlsx, sheet AGH_Kandidaturen, column Art",
+        ),
+    ),
 }
 
 # files of an old golden test that are not the published result
@@ -97,7 +110,9 @@ def read_tree(path: Path, name: str) -> Hierarchy:
         )
 
 
-def convert(old: Path, new: Path, body: str, day: date, made_from: str) -> Bundle:
+def convert(
+    old: Path, new: Path, body: str, day: date, made_from: str, lists: tuple[ListsPerUnit, ...]
+) -> Bundle:
     """Write the old bundle in ``old`` as a new bundle in ``new`` and return it."""
     declared = tomllib.loads((old / "election.toml").read_text(encoding="utf-8"))
     rows = read_old_rows(old / "tally.csv")
@@ -130,6 +145,7 @@ def convert(old: Path, new: Path, body: str, day: date, made_from: str) -> Bundl
         ),
         options=options,
         hierarchies=hierarchies,
+        lists=lists,
         source=declared["source"],
         build={
             "maker": "makers/convert_schema3.py",
@@ -193,17 +209,23 @@ def copy_official(golden: Path, new: Path) -> list[str]:
     return copied
 
 
-def main(old_archive: Path, old_golden: Path) -> None:
-    """Convert every election in :data:`ELECTIONS` and report each one."""
+def main(old_archive: Path, old_golden: Path, only: set[str]) -> None:
+    """Convert every election in :data:`ELECTIONS`, or those in ``only``, and report each."""
+    unknown = sorted(only - set(ELECTIONS))
+    if unknown:
+        raise InputError(f"no old bundle {unknown}, known are {sorted(ELECTIONS)}")
     here = Path(__file__).resolve().parents[1]
     for folder, (body, day, golden) in ELECTIONS.items():
+        if only and folder not in only:
+            continue
         old = old_archive / "elections" / "de" / "landtag" / folder
         new = here / "elections" / get_folder(body) / day.isoformat()
-        convert(old, new, body, day, made_from=f"elections/de/landtag/{folder}")
+        lists = LISTS[folder] if folder in LISTS else ()
+        convert(old, new, body, day, f"elections/de/landtag/{folder}", lists)
         report = compare(old, new)
         official = copy_official(old_golden / golden, new) if golden else []
         print(f"{body} {day}: {report}, official {official}")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), set(sys.argv[3:]))

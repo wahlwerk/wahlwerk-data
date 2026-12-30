@@ -20,3 +20,8 @@ maker = "makers/convert_schema3.py"
 made_from = "elections/de/landtag/be/2026"
 made_on = 2026-12-30
 note = "Converted from the bundle of schema 3, not rebuilt from the published file."
+
+[[lists]]
+level = "bezirk"
+parties = ["bergpartei", "cdu", "heimat", "linke", "spd"]
+source = "DL_BE_AGHBVV2026.xlsx, sheet AGH_Kandidaturen, column Art"

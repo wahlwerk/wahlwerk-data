@@ -48,6 +48,11 @@ valid votes, that the two sheets describe the same Wahlbezirke with the same
 Wahlberechtigte and Wähler, and the totals of the Land in ``Release.published``, which
 are typed in from a second publication of the result.
 
+A party stands with one Landesliste or with a Bezirksliste in each Bezirk, and the law
+divides its seats accordingly. Who had Bezirkslisten is read from ``AGH_Kandidaturen`` where
+it exists. For 2006, 2011 and 2016 it is typed in from the final reports
+(``Release.district_lists``). For the elections before it is not recorded.
+
 The seats each party won are typed in from the final reports and written to
 ``official/README.md``, with the report itself where its imprint allows a copy.
 
@@ -70,7 +75,7 @@ from typing import Any
 import openpyxl
 from wahlwerk.errors import InputError
 from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
-from wahlwerk.model import Hierarchy, Tally, TallyRow
+from wahlwerk.model import Hierarchy, ListsPerUnit, Tally, TallyRow
 
 Line = dict[str, Any]
 # what a count is of: kind, section, option
@@ -252,6 +257,8 @@ class Release:
     sheets: dict[str, str]  # section -> name of its sheet
     einzelbewerber: tuple[str, ...] = ()  # columns named after a person
     candidacies: str | None = None  # the sheet that says who stood where
+    district_lists: tuple[str, ...] = ()  # the parties with Bezirkslisten, where typed in
+    district_lists_source: str = ""  # where ``district_lists`` was read
     published: dict[Key, int] = field(default_factory=dict)  # totals of the Land
     published_source: str = ""  # where ``published`` was read
     report: Report | None = None  # the final report on this election
@@ -547,21 +554,25 @@ def read_candidacies(workbook: Any, sheet: str, where: Path) -> Candidacies:
         if kind not in ("L", "B", "W"):
             raise InputError(f"{where}, sheet {sheet}: {name} is of kind {kind!r}")
         if name in PARTIES:
-            parties.add((name, area))
             kinds[name] = kind
+            if area is not None:
+                parties.add((name, area))
+        elif area is None:
+            raise InputError(f"{where}, sheet {sheet}: {name} stood in no Wahlkreis")
         else:
             number_single[area] += 1
     return Candidacies(frozenset(parties), dict(number_single), kinds)
 
 
-def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, str, str]]:
+def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, str, str | None]]:
     """Who stood in which Wahlkreis, from ``AGH_Kandidaturen``: name, kind, Wahlkreis.
 
     The sheet has one row per party or Einzelbewerber. After the name comes the kind of
     its lists (``L`` a Landesliste, ``B`` Bezirkslisten, ``W`` Wahlkreise only), then one
     cell per Wahlkreis, holding the number of the Wahlkreis where a candidate stood. The
     name of a Bezirk stands above its first Wahlkreis. The last two columns repeat the
-    name.
+    name. A party with a list and no candidate in any Wahlkreis comes once, without a
+    Wahlkreis.
     """
     rows = cells_of(workbook, sheet, where)
     top = next(i for i, row in enumerate(rows) if row[2] == "Art")
@@ -574,6 +585,8 @@ def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, s
     for row in rows[top + 1 :]:
         if row[1] in (None, ""):
             continue
+        if all(cell in (None, "") for cell in row[3:-2]):
+            yield str(row[1]).strip(), str(row[2]).strip(), None
         for (bezirk, wahlkreis), cell in zip(areas, row[3:-2], strict=True):
             if cell in (None, ""):
                 continue
@@ -584,6 +597,19 @@ def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, s
                 str(row[2]).strip(),
                 f"de.be.bez.{bezirk:02d}.wk.{wahlkreis:03d}",
             )
+
+
+def lists_per_bezirk(release: Release, listed: Candidacies | None) -> tuple[ListsPerUnit, ...]:
+    """Who stood with Bezirkslisten, from the sheet or as typed in; empty if not on record."""
+    if listed is not None:
+        parties = {PARTIES[name] for name, kind in listed.kinds.items() if kind == "B"}
+        source = f"{release.file}, sheet {release.candidacies}, column Art"
+    elif release.district_lists:
+        parties = set(release.district_lists)
+        source = release.district_lists_source
+    else:
+        return ()
+    return (ListsPerUnit(level="bezirk", parties=frozenset(parties), source=source),)
 
 
 def check_candidacies(
@@ -769,6 +795,7 @@ def make(release: Release, folder: Path, archive: Path) -> None:
         tally=Tally(rows),
         options=options,
         hierarchies=hierarchies(next(iter(sheets.values()))[1], path),
+        lists=lists_per_bezirk(release, listed),
         source={
             "publisher": "Amt für Statistik Berlin-Brandenburg",
             "title": title,
@@ -1170,6 +1197,8 @@ RELEASES = (
         ),
         published_source=describe_source("landeswahlleiterbericht_ah06.pdf, Tab. 1.3"),
         sheets=TWO_SHEETS,
+        district_lists=("spd", "cdu", "fdp"),
+        district_lists_source=f"{REPORTS}/landeswahlleiterbericht_ah06.pdf, page 100",
     ),
     Release(
         day=date(2011, 9, 18),
@@ -1207,6 +1236,8 @@ RELEASES = (
         ),
         published_source=describe_source("sb_b7-2-3-j05-11_be.pdf, Tab. 1.2"),
         sheets=TWO_SHEETS,
+        district_lists=("spd", "cdu", "fdp", "appd", "bergpartei", "familie", "unabhaengige"),
+        district_lists_source=f"{REPORTS}/sb_b7-2-3-j05-11_be.pdf, pages 162 and 163",
     ),
     Release(
         day=date(2016, 9, 18),
@@ -1244,6 +1275,8 @@ RELEASES = (
         ),
         published_source=describe_source("sb_b07-02-03_2016j05_be-1.pdf, Tab. 1"),
         sheets=TWO_SHEETS,
+        district_lists=("spd", "cdu", "fdp", "oedp", "bergpartei", "violetten", "menschliche-welt"),
+        district_lists_source=f"{REPORTS}/sb_b07-02-03_2016j05_be-1.pdf, pages A_4 and A_5",
     ),
     Release(
         day=date(2021, 9, 26),

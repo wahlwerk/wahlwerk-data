@@ -19,3 +19,8 @@ sha256 = "16eee806248a30cd59b75f42cb347a4180ecde244a643d9c26680b51f5c00ec1"
 maker = "makers/de/be/abgeordnetenhaus.py"
 made_on = 2026-12-30
 note = "The Erststimme rows of a party follow the sheet AGH_Kandidaturen. A list has Zweitstimme rows in the Bezirke where it drew at least one vote, an Einzelbewerber rows where the column drew one. 16 totals of the Land agree with the final report of the Landeswahlleiter (sb_b07-02-03_2021j05_be_ah_bvv-2.pdf, Tab. 1, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."
+
+[[lists]]
+level = "bezirk"
+parties = ["cdu", "deutsche-konservative", "fdp", "menschliche-welt", "neue-demokraten", "rep", "spd"]
+source = "DL_BE_AGHBVV2021.xlsx, sheet AGH_Kandidaturen, column Art"

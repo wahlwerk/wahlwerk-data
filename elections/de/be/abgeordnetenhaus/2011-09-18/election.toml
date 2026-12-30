@@ -19,3 +19,8 @@ sha256 = "a2622196e1c79fa224e294cc686cd2e5d10bf5e967c1d71ab4b94dce5fab2818"
 maker = "makers/de/be/abgeordnetenhaus.py"
 made_on = 2026-12-30
 note = "A row is written where the option drew at least one vote in its area (Erststimme: Wahlkreis, Zweitstimme: Bezirk); the workbook does not tell a party without votes from one that did not stand. 16 totals of the Land agree with the final report of the Landeswahlleiter (sb_b7-2-3-j05-11_be.pdf, Tab. 1.2, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."
+
+[[lists]]
+level = "bezirk"
+parties = ["appd", "bergpartei", "cdu", "familie", "fdp", "spd", "unabhaengige"]
+source = "https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte/sb_b7-2-3-j05-11_be.pdf, pages 162 and 163"
