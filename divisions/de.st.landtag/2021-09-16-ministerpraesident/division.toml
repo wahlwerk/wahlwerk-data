@@ -1,0 +1,15 @@
+schema = 5
+body = "de.st.landtag"
+date = 2021-09-16
+subject = "Wahl des Ministerpräsidenten: Dr. Reiner Haseloff"
+options = ["yes", "no", "abstain"]
+candidates = ["yes"]
+secret = true
+
+[source]
+publisher = "Landtag von Sachsen-Anhalt"
+title = "ZwischenRuf, Das Magazin des Landtags von Sachsen-Anhalt, 03/2021"
+url = "https://www.landtag.sachsen-anhalt.de/fileadmin/Downloads/Zwischenruf/ZR03_2021_web.pdf"
+licence = "not stated; the counts are facts taken from the text, the file is not kept"
+retrieved = 2026-12-30
+sha256 = "f73ad68069728f154308b1401c3455adbc2de104bfdbdd37459ca1e8c8faf419"
