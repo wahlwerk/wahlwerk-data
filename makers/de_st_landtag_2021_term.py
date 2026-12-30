@@ -11,7 +11,9 @@ Two published files are read, and both are checked against their checksum:
   won it, a list seat to the next person of the list who won no Wahlkreis.
 - the Stenografischer Bericht of 20 May 2026 with the vote of every member by name.
 
-The departures are typed in below, each from the notice of the Landeswahlleiterin.
+The departures are typed in below, each from the notice of the Landeswahlleiterin. So
+are the changes of caucus, from the report on the term (Drs. 8/7461, section 5). They are
+checked against the strengths the same report gives for its beginning and its end.
 The record of the named vote lists all members of that day, so it checks the whole term:
 the maker raises if one name is not a member under the engine, or a member is missing.
 """
@@ -30,7 +32,7 @@ from pathlib import Path
 
 from wahlwerk.errors import InputError
 from wahlwerk.io import Term, read_bundle, write_division, write_term
-from wahlwerk.model import Chamber, Departure, Division, Reserve, ReserveList
+from wahlwerk.model import CaucusChange, Chamber, Departure, Division, Reserve, ReserveList
 from wahlwerk.rules import ELECTION, get_election_inputs
 from wahlwerk.systems.de import LAWS
 
@@ -61,6 +63,18 @@ CHANGES = (
     ("Rüdiger Erben", date(2026, 1, 22), "death", "Oliver Stegert", date(2026, 1, 26)),
     ("Nicole Anger", date(2026, 2, 18), "resignation", "Marco Heide", date(2026, 2, 18)),
 )
+# Who left a Fraktion or came back (Drs. 8/7461, section 5 c). All six Fraktionen had
+# formed in June 2021, before the Landtag first met, each of all members of its party.
+CAUCUS_CHANGES = (
+    ("Henriette Quade", date(2024, 10, 21), None),
+    ("Daniel Roi", date(2024, 12, 19), None),
+    ("Daniel Roi", date(2025, 5, 28), "afd"),
+    ("Nicole Anger", date(2025, 12, 2), None),
+    ("Matthias Lieschke", date(2026, 1, 5), None),
+)
+# Seats per Fraktion at the beginning and at the end (sections 5 a and 6).
+SIZES_FIRST = {"cdu": 40, "afd": 23, "linke": 12, "spd": 9, "fdp": 7, "gruene": 6}
+SIZES_LAST = {**SIZES_FIRST, "afd": 22, "linke": 11, None: 2}
 # Both declined in 2023 and are off the list for the rest of the term (Drs. 8/2978).
 DECLINED = ("Carola Kunde", "Frank Hoffmann")
 # The list of candidates and the Landtag write these names differently, or the name has
@@ -169,6 +183,26 @@ def compute_holders(chamber: Chamber, candidates: list[Candidate]) -> dict[str, 
     return holders
 
 
+def compute_caucus_changes(chamber: Chamber, seat_of: dict[str, str]) -> tuple[CaucusChange, ...]:
+    """The changes of caucus: the first Fraktionen, who left or came back, who followed."""
+    changes = [
+        CaucusChange(
+            DAY_FIRST_MET, party, frozenset(m.id for m in chamber.mandates if m.party == party)
+        )
+        for party in PARTIES.values()
+    ]
+    changes += [
+        CaucusChange(day, caucus, frozenset({seat_of[name]}))
+        for name, day, caucus in CAUCUS_CHANGES
+    ]
+    # every successor joined the Fraktion of the party at once (section 5 b)
+    changes += [
+        CaucusChange(followed, chamber.get_mandate(seat_of[left]).party, frozenset({seat_of[left]}))
+        for left, _, _, _, followed in CHANGES
+    ]
+    return tuple(sorted(changes, key=lambda change: change.day))
+
+
 def read_named_vote(path: Path) -> dict[str, str]:
     """Per member the vote as the record prints it: Ja, Nein, or - for not there."""
     votes: dict[str, str] = {}
@@ -230,8 +264,11 @@ def main() -> None:
             "sha256": SHA256["list"],
             "departures": "Landtag von Sachsen-Anhalt, Drs. 8/245 neu, 8/246, 8/2978, 8/3083, "
             "8/5382, 8/6546, 8/6593, https://padoka.landtag.sachsen-anhalt.de/files/drs/wp8/drs/",
+            "caucuses": "Landtag von Sachsen-Anhalt, Drs. 8/7461, section 5, "
+            "https://padoka.landtag.sachsen-anhalt.de/files/drs/wp8/drs/d7461vun.pdf",
             "maker": "makers/de_st_landtag_2021_term.py",
         },
+        caucus_changes=compute_caucus_changes(chamber, seat_of),
     )
     folder = ARCHIVE / "terms" / BODY / DAY_ELECTION.isoformat()
     write_term(term, folder)
@@ -246,7 +283,12 @@ def main() -> None:
 
     # the vote by name: every member of that day is in the record, and nobody else
     votes = read_named_vote(path_record)
-    seated = LAWS.run_term(term, election).get_state(DAY_VOTE).chamber
+    timeline = LAWS.run_term(term, election)
+    for day, sizes in ((DAY_FIRST_MET, SIZES_FIRST), (timeline.states[-1].day, SIZES_LAST)):
+        found = timeline.get_state(day).chamber.get_seats_by_caucus()
+        if found != sizes:
+            raise InputError(f"the Fraktionen of {day} have {found} seats, the report says {sizes}")
+    seated = timeline.get_state(DAY_VOTE).chamber
     members = {m.holder: m.id for m in seated.mandates if m.holder is not None}
     if set(votes) != set(members):
         raise InputError(

@@ -27,7 +27,7 @@ A folder is named by the body and the day of the election.
 
 | Folder | What it holds |
 | --- | --- |
-| `terms/de.st.landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, and who could follow. |
+| `terms/de.st.landtag/2021-06-06/` | The members of the 8th Landtag: who won each of the 97 seats, the eight who left, who could follow, and who was in which Fraktion from when. |
 | `divisions/de.st.landtag/2021-09-16-ministerpraesident/` | Election of the Ministerpräsident, two ballots. |
 | `divisions/de.st.landtag/2026-04-23-parlamentsreform/` | A change of the Verfassung, by roll call. |
 | `divisions/de.st.landtag/2026-05-20-aenderungsantrag-gruene/` | A motion, with the vote of every member by name. |
@@ -35,7 +35,8 @@ A folder is named by the body and the day of the election.
 
 The members and the vote by name are built by `makers/de_st_landtag_2021_term.py`. It
 compares the two: the record of the vote names exactly the 97 members the engine finds
-for that day.
+for that day. The Fraktionen have the sizes the Landtag reports for the beginning and the
+end of the term.
 
 ## What a bundle holds
 
