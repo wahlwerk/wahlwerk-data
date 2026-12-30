@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "de.be",
+  "description": "The Bezirke of Berlin by unit id. An id means another Bezirk before and after the reform of 2001, so each period has its own list.",
+  "source": "Names and order of the workbooks of 1999 and 2001 in elections/de/be/abgeordnetenhaus/, as_found.",
+  "periods": [
+    {
+      "first_election": "1990-12-02",
+      "units": {
+        "de.be.bez.01": "Mitte",
+        "de.be.bez.02": "Tiergarten",
+        "de.be.bez.03": "Wedding",
+        "de.be.bez.04": "Prenzlauer Berg",
+        "de.be.bez.05": "Friedrichshain",
+        "de.be.bez.06": "Kreuzberg",
+        "de.be.bez.07": "Charlottenburg",
+        "de.be.bez.08": "Spandau",
+        "de.be.bez.09": "Wilmersdorf",
+        "de.be.bez.10": "Zehlendorf",
+        "de.be.bez.11": "Schöneberg",
+        "de.be.bez.12": "Steglitz",
+        "de.be.bez.13": "Tempelhof",
+        "de.be.bez.14": "Neukölln",
+        "de.be.bez.15": "Treptow",
+        "de.be.bez.16": "Köpenick",
+        "de.be.bez.17": "Lichtenberg",
+        "de.be.bez.18": "Weißensee",
+        "de.be.bez.19": "Pankow",
+        "de.be.bez.20": "Reinickendorf",
+        "de.be.bez.21": "Marzahn",
+        "de.be.bez.22": "Hohenschönhausen",
+        "de.be.bez.23": "Hellersdorf"
+      }
+    },
+    {
+      "first_election": "2001-10-21",
+      "units": {
+        "de.be.bez.01": "Mitte",
+        "de.be.bez.02": "Friedrichshain-Kreuzberg",
+        "de.be.bez.03": "Pankow",
+        "de.be.bez.04": "Charlottenburg-Wilmersdorf",
+        "de.be.bez.05": "Spandau",
+        "de.be.bez.06": "Steglitz-Zehlendorf",
+        "de.be.bez.07": "Tempelhof-Schöneberg",
+        "de.be.bez.08": "Neukölln",
+        "de.be.bez.09": "Treptow-Köpenick",
+        "de.be.bez.10": "Marzahn-Hellersdorf",
+        "de.be.bez.11": "Lichtenberg",
+        "de.be.bez.12": "Reinickendorf"
+      }
+    }
+  ]
+}

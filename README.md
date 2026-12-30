@@ -58,6 +58,7 @@ elections/de/st/landtag/2021-06-06/
   tally.csv         unit,kind,section,channel,option,count
   options.csv       option,party
   units/            one file per hierarchy: unit,level,parent
+  winners.csv       only for 1990 in Berlin: how many Wahlkreise each party won per Bezirk
   official/         the published seats, byte for byte, where on record
   as_found/         the published files, byte for byte, where kept
 ```
@@ -85,7 +86,8 @@ Berlin-Brandenburg, which are kept in `as_found/`. The maker checks the checksum
 number of lines of each workbook and that every line adds up, and it compares the sums
 over the Land with the final report of the Landeswahlleiter. The workbooks write `0` both
 for no votes and for a party that did not stand; the note in `[build]` says how each
-bundle tells the two apart. For 1990 the Erststimmen are not published per Wahlbezirk.
+bundle tells the two apart. For 1990 the Erststimmen are not published per Wahlbezirk. The Wahlkreise won stand in
+`winners.csv`, typed in from the report on 1990; those of the PDS are the ones that were left.
 Run on the workbook of 2026, the maker gives the counts of the converted bundle of 2026,
 row for row. That bundle calls a Briefwahlbezirk `wbz`, the nine new ones `bwbz`, because
 until 2001 a Briefwahlbezirk can carry the number of a Wahlbezirk.
@@ -114,6 +116,10 @@ uv run python makers/de/st/landtag_2021_term.py <list of candidates.pdf> <113stz
 ## Parties
 
 `parties/de/de.bund.json` lists parties that have stood in German elections, by slug.
+
+## Places
+
+`places/de/de.be.json` names the Bezirke of Berlin, before and since the reform of 2001.
 
 ## Licence
 

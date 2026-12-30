@@ -201,6 +201,22 @@
     "npd": {
       "name": "Nationaldemokratische Partei Deutschlands",
       "short_name": "NPD"
+    },
+    "pds": {
+      "name": "Partei des Demokratischen Sozialismus",
+      "short_name": "PDS"
+    },
+    "linkspartei-pds": {
+      "name": "Die Linkspartei.PDS",
+      "short_name": "Linkspartei.PDS"
+    },
+    "gruene-al": {
+      "name": "DIE GRÜNEN/Alternative Liste",
+      "short_name": "GRÜNE/AL"
+    },
+    "buendnis-90-gruene": {
+      "name": "Bündnis 90/Grüne/UFV",
+      "short_name": "B 90/Grüne"
     }
   }
 }
