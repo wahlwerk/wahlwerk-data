@@ -35,8 +35,9 @@ licence = "..."
 
 - A file is stored as it was downloaded. Nothing edits it, and text recognition of a
   scan is kept beside it, never in its place.
-- A file goes in only if it may be passed on. Say under `licence` why: an official
-  text, an open licence, or the publisher's terms.
+- Every file is recorded in `source.toml` with its checksum. The file itself is
+  committed only if it may be passed on; `licence` says why, or says that the file is
+  kept on disk only. `.gitignore` leaves out every file that is not cleared.
 - Books, papers and commentaries do not go in here. They are cited from
   `wahlwerk/docs/references.bib`.
 - A published election result is not a law text. It stays in `as_found/` of its

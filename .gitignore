@@ -2,5 +2,6 @@ __pycache__/
 .venv/
 *.log
 
-# Law files that may not be passed on stay on disk only (see their source.toml).
-laws/de.mv.lkwg.2011/as_found/
+# Law files stay on disk only, unless their source.toml says they may be passed on.
+laws/*/as_found/*
+!laws/de.st.lwg.2021/as_found/2021_Wahlgesetz_LWG.pdf

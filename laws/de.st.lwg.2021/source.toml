@@ -6,3 +6,12 @@ url = "https://www.landtag.sachsen-anhalt.de/fileadmin/Downloads/Rechtsgrundlage
 retrieved = 2026-12-30
 sha256 = "2de880a6fc1387f1896f742f37b10e3902a802e23f2026867684eb968ad35057"
 licence = "Text of a law, taken to be an official work (Sec. 5 UrhG); not checked by a lawyer."
+
+["WahlG_ST_2010.pdf"]
+title = "Wahlgesetz des Landes Sachsen-Anhalt (LWG)"
+version = "Fassung der Bekanntmachung vom 18. Februar 2010, zuletzt geändert durch Gesetz vom 7. Februar 2025 (GVBl. LSA S. 316); the latest version available on 26 September 2026"
+publisher = "Landesrecht Sachsen-Anhalt (document produced by juris GmbH)"
+url = "not on record"
+retrieved = 2026-09-26
+sha256 = "e95dcd1981355b180e64a69be61ecc8be6ef64a3af4a9c092ccc4e3d42ac287e"
+licence = "Not passed on: kept on disk only and left out of the repository until it is clear that the file may be redistributed."

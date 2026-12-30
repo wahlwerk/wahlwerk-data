@@ -6,3 +6,12 @@ url = "https://www.laiv-mv.de/static/LAIV/Wahlen/Linker%20Seiteninhalt/LTW%20und
 retrieved = 2026-12-30
 sha256 = "f9ba3fa2d8a82eba62ab9ce31ca1b71162b264ca3af823c66509455d21237235"
 licence = "Not passed on: the brochure holds a foreword, an introduction and a photo beside the law text. The file is kept on disk only and is left out of the repository."
+
+["LKWG_MV.pdf"]
+title = "Gesetz über die Wahlen im Land Mecklenburg-Vorpommern (Landes- und Kommunalwahlgesetz - LKWG M-V)"
+version = "Gesamtausgabe in der Gültigkeit vom 01.09.2026 bis 31.12.2028, zuletzt geändert durch Artikel 12 des Gesetzes vom 8. Juli 2026 (GVOBl. M-V S. 719, 731)"
+publisher = "Landesrecht Mecklenburg-Vorpommern (document produced by juris GmbH)"
+url = "https://www.landesrecht-mv.de/bsmv/document/jlr-LKWGMVrahmen"
+retrieved = 2026-09-27
+sha256 = "37e39ff94d926f6504ec957b6101a4ab576e020674891393664b919b9e15792c"
+licence = "Not passed on: kept on disk only and left out of the repository until it is clear that the file may be redistributed."
