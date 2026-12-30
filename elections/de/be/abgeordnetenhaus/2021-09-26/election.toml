@@ -1,0 +1,21 @@
+schema = 5
+body = "de.be.abgeordnetenhaus"
+date = 2021-09-26
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "stadthaelfte", "bundestagswahlkreis"]
+
+[source]
+publisher = "Amt für Statistik Berlin-Brandenburg"
+title = "Endgültige Ergebnisse zu den Wahlen zum Abgeordnetenhaus von Berlin und zu den Bezirksverordnetenversammlungen am 26. September 2021"
+url = "https://download.statistik-berlin-brandenburg.de/641b9780548f801f/c1f241717b0f/DL_BE_AGHBVV2021.xlsx"
+licence = "CC-BY-3.0-DE"
+attribution = "Amt für Statistik Berlin-Brandenburg, Potsdam, 2021; Lizenz: Creative Commons Namensnennung 3.0 Deutschland (CC BY 3.0 DE), http://creativecommons.org/licenses/by/3.0/de/; Datensatz: https://download.statistik-berlin-brandenburg.de/641b9780548f801f/c1f241717b0f/DL_BE_AGHBVV2021.xlsx; die Daten wurden geändert (Abgeordnetenhauswahl in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-12-30
+sha256 = "16eee806248a30cd59b75f42cb347a4180ecde244a643d9c26680b51f5c00ec1"
+
+[build]
+maker = "makers/de_be_abgeordnetenhaus.py"
+made_on = 2026-12-30
+note = "The Erststimme rows of a party follow the sheet AGH_Kandidaturen. A list has Zweitstimme rows in the Bezirke where it drew at least one vote, an Einzelbewerber rows where the column drew one. 16 totals of the Land agree with the final report of the Landeswahlleiter (sb_b07-02-03_2021j05_be_ah_bvv-2.pdf, Tab. 1, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."

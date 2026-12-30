@@ -1,0 +1,1029 @@
+"""Elections to the Abgeordnetenhaus von Berlin: the published workbooks as bundles.
+
+Run it with ``uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks>``,
+or with a year after the folder to build one election only.
+
+The Amt für Statistik Berlin-Brandenburg publishes one workbook per election, with one
+line per Wahlbezirk, the smallest unit that is counted. The workbooks come in three
+layouts:
+
+- 1990: one sheet ``Zweitstimme``. The Erststimmen are not published per Wahlbezirk, so
+  that bundle has the section ``zweitstimme`` only.
+- 1995 to 2016: the sheets ``Erststimme`` and ``Zweitstimme``.
+- 2021 and 2023: the sheets ``AGH_W1`` and ``AGH_W2``, and ``AGH_Kandidaturen``, which
+  says where each party and each Einzelbewerber stood.
+
+The sheets of the Bezirksverordnetenversammlungen (``BVV``) are not read.
+
+What the bundle says about a line:
+
+- A Briefwahlbezirk has the channel ``brief`` and the level ``briefwahlbezirk``, every
+  other Wahlbezirk ``urne`` and ``wahlbezirk``. A Briefwahlbezirk has no Wahlberechtigte
+  of its own and gets no ``eligible`` row.
+- The unit is ``de.be.bez.<Bezirk>.wk.<Wahlkreis>.wbz.<number>``, for a Briefwahlbezirk
+  ``...bwbz.<number>``. Until 2001 a Briefwahlbezirk and a Wahlbezirk of one Bezirk can
+  carry the same number, so the two are told apart in the id. The Wahlkreise are
+  numbered within their Bezirk. Berlin had 23 Bezirke until 2000 and has 12 since, so
+  ``de.be.bez.03`` is Wedding in 1999 and Pankow in 2001.
+- The workbooks write ``0`` both where a party got no vote and where it did not stand.
+  A row is written where the option drew at least one vote in its area: for the
+  Erststimme the Wahlkreis, for the Zweitstimme the Bezirk, because a party stands
+  with one Landesliste or with Bezirkslisten. This is a conclusion from the counts, not
+  a statement of the publisher. Where ``AGH_Kandidaturen`` exists, the Wahlkreise found
+  in this way are compared with it.
+- The Einzelbewerber of a Wahlkreis are ``de.be.bez.<Bezirk>.wk.<Wahlkreis>
+  .einzelbewerber.<n>``, counted from 1 in the order of their columns. They have no
+  party.
+- ``Wähler`` is one number per Wahlbezirk and becomes one ``voters`` row. It is not the
+  sum of the valid and the invalid votes of a section: the workbooks differ from that
+  sum by a few voters in many Wahlbezirke, in both directions, and the bundle keeps
+  what is published.
+- The split of the Wahlberechtigte (A1, A2, A3) and the voters with a Wahlschein (B1)
+  have no kind and are not stored. The valid votes are a sum and are not stored.
+
+What is checked before a bundle is written: the checksum of the workbook, the number of
+lines the workbook states for itself, that the vote columns of a line add up to its
+valid votes, that the two sheets describe the same Wahlbezirke with the same
+Wahlberechtigte and Wähler, and the totals of the Land in ``Release.published``, which
+are typed in from a second publication of the result.
+
+Parties that are not yet in ``parties/de/de.bund.json`` get a slug here (``PARTIES``).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+import sys
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+from wahlwerk.errors import InputError
+from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
+from wahlwerk.model import Hierarchy, Tally, TallyRow
+
+Line = dict[str, Any]
+# what a count is of: kind, section, option
+Key = tuple[str, str | None, str | None]
+
+BODY = "de.be.abgeordnetenhaus"
+LICENCE_URL = "http://creativecommons.org/licenses/by/3.0/de/"
+
+# the names a column has in one of the layouts, and the one name used here
+COLUMN_NAMES = {
+    "Berlin OstWest": "OstWest",
+    "Wählende": "Wähler",
+    "Wählende B1": "Wähler B1",
+}
+BEZIRK, WAHLBEZIRK, ART = "Bezirksnummer", "Wahlbezirk", "Wahlbezirksart"
+WAHLKREIS, BUNDESTAGSWAHLKREIS, OSTWEST = (
+    "Abgeordnetenhauswahlkreis",
+    "Bundestagswahlkreis",
+    "OstWest",
+)
+ELIGIBLE, VOTERS = "Wahlberechtigte insgesamt", "Wähler"
+INVALID, VALID = "Ungültige Stimmen", "Gültige Stimmen"
+# every column that is not a vote column; some layouts lack some of them
+OTHER_COLUMNS = {
+    "Stimmart",
+    "Adresse",
+    BEZIRK,
+    "Bezirksname",
+    WAHLBEZIRK,
+    ART,
+    "Briefwahlbezirk",
+    WAHLKREIS,
+    BUNDESTAGSWAHLKREIS,
+    OSTWEST,
+    ELIGIBLE,
+    "Wahlberechtigte A1",
+    "Wahlberechtigte A2",
+    "Wahlberechtigte A3",
+    VOTERS,
+    "Wähler B1",
+    INVALID,
+    VALID,
+    # 2021: the Wahlbezirk that took in the votes of this one (Sec. 68 BWO), mostly empty
+    "aufn",
+}
+IS_BRIEF = {"Urnenwahlbezirk": False, "W": False, "Briefwahlbezirk": True, "B": True}
+STADTHAELFTEN = {"Berlin-Ost": "ost", "O": "ost", "Berlin-West": "west", "W": "west"}
+EINZELBEWERBER = re.compile(r"EB( \d+)?")
+
+# column name -> party slug, for all elections. No name stands for two parties.
+PARTIES = {
+    "AfD": "afd",
+    "AGFG": "agfg",
+    "ALFA": "alfa",
+    "APD": "apd",
+    "APPD": "appd",
+    "B": "bergpartei",
+    "B*": "bergpartei",
+    "B90/GR": "buendnis-90-gruene",  # the list of 1990 in the east of the city
+    "BFB": "bfb",
+    "BID": "bid",
+    "BIG": "big",
+    "Bildet Berlin!": "bildet-berlin",
+    "Bildung": "bildungspartei",
+    "BSP Berlin": "bsp-berlin",
+    "BÜNDNIS21": "buendnis21",
+    "BÜRGERBESTIMMT": "buergerbestimmt",
+    "BÜRGERBUND": "buergerbund",
+    "BüSo": "bueso",
+    "CDU": "cdu",
+    "Couragierte": "couragierte",
+    "DAP": "dap",
+    "DDD": "ddd",
+    "ddp": "ddp",
+    "Deutsche Konservative": "deutsche-konservative",
+    "DIE EINHEIT": "die-einheit",
+    "DIE FRAUEN": "frauen",
+    "DIE FREIHEIT": "die-freiheit",
+    "Die Grauen": "die-grauen",
+    "Die Humanisten": "pdh",
+    "DIE LINKE": "linke",
+    "Die Linke.": "linkspartei-pds",  # 2006: Die Linkspartei.PDS
+    "Die PARTEI": "partei",
+    "DIE VIOLETTEN": "violetten",
+    "dieBasis": "diebasis",
+    "DKP": "dkp",
+    "DL": "dl",
+    "DPD": "dpd",
+    "DSU": "dsu",
+    "du.": "urbane",
+    "Eltern": "elternpartei",
+    "FAMILIE": "familie",
+    "FDP": "fdp",
+    "Flut": "flut",
+    "FORUM": "neues-forum",
+    "Freie Union": "freie-union",
+    "FREIE WÄHLER": "fw",
+    "FWD": "fwd",
+    "Gesundheitsforschung": "gesundheitsforschung",
+    "GRAUE": "graue",
+    "Graue Panther": "graue-panther",  # founded after DIE GRAUEN were dissolved in 2008
+    "GRÜNE": "gruene",
+    "GRÜNE/AL": "gruene-al",  # 1990: DIE GRÜNEN/Alternative Liste, in the west of the city
+    "HL Berlin": "hanf-liga-berlin",
+    "HP": "hp",
+    "HUMANWIRTSCHAFT": "humanwirtschaft",
+    "jetztWIR": "jetztwir",
+    "Klimaliste Berlin": "klimaliste-be",
+    # 1995: taken to be the party founded in 1990, not the one banned in 1956; unverified
+    "KPD": "kpd-1990",
+    "KPD/RZ": "kpd-rz",
+    "KrPD/RZ": "kpd-rz",  # the same party, abbreviated differently in 1995
+    "LD": "ld",
+    "LKR": "lkr",
+    "MENSCHLICHE WELT": "menschliche-welt",
+    "MIETERPARTEI": "mieterpartei",
+    "MLPD": "mlpd",
+    "NATIONALE": "nationale",
+    "NATURGESETZ": "naturgesetz",
+    "NEUE DEMOKRATIE": "neue-demokratie",
+    "Neue Demokraten": "neue-demokraten",
+    "NPD": "npd",
+    "ÖDP": "oedp",
+    "ödp": "oedp",
+    "Offensive D": "offensive-d",
+    "ÖkoLi": "oekoli",
+    "PASS": "pass",
+    "PDS": "pds",
+    "PIRATEN": "piraten",
+    "pro Deutschland": "pro-deutschland",
+    "PSG": "psg",  # renamed Sozialistische Gleichheitspartei (sgp) in 2017
+    "PsMD": "psmd",
+    "REP": "rep",
+    "SGP": "sgp",
+    "SPD": "spd",
+    "STATT Partei": "statt-partei",
+    "Team Todenhöfer": "team-todenhoefer",
+    "TIERSCHUTZ": "tierschutzpartei",
+    "Tierschutz": "tierschutzpartei",
+    "TIERSCHUTZ hier!": "tierschutz-hier",
+    "Tierschutzallianz": "tierschutzallianz",
+    "Tierschutzpartei": "tierschutzpartei",
+    "UFB": "ufb",
+    "UNABHÄNGIGE": "unabhaengige",
+    "Volt": "volt",
+    "WASG": "wasg",
+    "WBK": "wbk",
+    "WiB": "wib",
+}
+
+
+@dataclass(frozen=True)
+class Release:
+    """The published workbook of one election and what the maker needs to know of it."""
+
+    day: date
+    file: str
+    url: str
+    retrieved: date
+    sha256: str
+    sheets: dict[str, str]  # section -> name of its sheet
+    einzelbewerber: tuple[str, ...] = ()  # columns named after a person
+    candidacies: str | None = None  # the sheet that says who stood where
+    published: dict[Key, int] = field(default_factory=dict)  # totals of the Land
+    published_source: str = ""  # where ``published`` was read
+
+
+def open_workbook(release: Release, path: Path) -> Any:
+    """The workbook at ``path``, after checking its checksum."""
+    found = hashlib.sha256(path.read_bytes()).hexdigest()
+    if found != release.sha256:
+        raise InputError(f"{path}: checksum {found} is not the one on record, {release.sha256}")
+    return openpyxl.load_workbook(path, read_only=True, data_only=True)
+
+
+def cells_of(workbook: Any, sheet: str, where: Path) -> list[tuple[Any, ...]]:
+    """All rows of a sheet as tuples of cell values."""
+    if sheet not in workbook.sheetnames:
+        raise InputError(f"{where}: no sheet {sheet!r}, there are {workbook.sheetnames}")
+    return list(workbook[sheet].iter_rows(values_only=True))
+
+
+def read_lines(workbook: Any, sheet: str, where: Path) -> tuple[list[str], list[Line]]:
+    """The vote columns and the lines of one sheet of results.
+
+    A header that is broken over two lines is joined, and the names that differ
+    between the layouts are made one (``COLUMN_NAMES``). Empty rows and empty columns
+    at the end are left out. Several columns called ``EB`` are numbered.
+
+    Returns
+    -------
+    tuple of (list of str, list of Line)
+        The names of the vote columns in the order of the sheet, and one mapping from
+        column name to cell value per Wahlbezirk.
+
+    Raises
+    ------
+    InputError
+        If a column has no name, or two columns have the same one.
+    """
+    rows = cells_of(workbook, sheet, where)
+    header: list[str | None] = [
+        None if cell is None else re.sub(r"\s+", " ", str(cell).replace("-\n", "")).strip()
+        for cell in rows[0]
+    ]
+    while header and header[-1] is None:
+        header.pop()
+    names: list[str] = []
+    for name in header:
+        if name is None:
+            raise InputError(f"{where}, sheet {sheet}: a column without a name")
+        name = COLUMN_NAMES.get(name, name)
+        if name == "EB":
+            name = f"EB {1 + sum(1 for other in names if EINZELBEWERBER.fullmatch(other))}"
+        if name in names:
+            raise InputError(f"{where}, sheet {sheet}: two columns {name!r}")
+        names.append(name)
+    lines = []
+    for number, row in enumerate(rows[1:], start=2):
+        if all(cell is None for cell in row):
+            continue
+        if any(cell is not None for cell in row[len(names) :]):
+            raise InputError(f"{where}, sheet {sheet}, row {number}: cells beyond the header")
+        lines.append(dict(zip(names, row)))
+    return [name for name in names if name not in OTHER_COLUMNS], lines
+
+
+def count(line: Line, column: str) -> int:
+    """The whole number in ``column`` of ``line``."""
+    value = line[column]
+    if type(value) is not int or value < 0:
+        raise InputError(f"column {column!r}: {value!r} is not a count")
+    return value
+
+
+def bezirk_of(line: Line) -> str:
+    return f"de.be.bez.{int(line[BEZIRK]):02d}"
+
+
+def wahlkreis_of(line: Line) -> str:
+    return f"{bezirk_of(line)}.wk.{int(line[WAHLKREIS]):03d}"
+
+
+def is_brief(line: Line) -> bool:
+    if line[ART] not in IS_BRIEF:
+        raise InputError(f"{ART} is {line[ART]!r}")
+    return IS_BRIEF[line[ART]]
+
+
+def unit_of(line: Line) -> str:
+    """The unit id of a Wahlbezirk: Bezirk, Wahlkreis, kind and number keep it unique."""
+    number = str(line[WAHLBEZIRK]).strip().lower()
+    if number.isdigit():
+        number = f"{int(number):03d}"
+    if not re.fullmatch(r"[0-9a-z]+", number):
+        raise InputError(f"{WAHLBEZIRK} is {line[WAHLBEZIRK]!r}")
+    return f"{wahlkreis_of(line)}.{'bwbz' if is_brief(line) else 'wbz'}.{number}"
+
+
+def area_of(section: str, line: Line) -> str:
+    """Where an option stands: a candidate in a Wahlkreis, a list in a Bezirk."""
+    return wahlkreis_of(line) if section == "erststimme" else bezirk_of(line)
+
+
+def votes_by_area(section: str, columns: list[str], lines: list[Line]) -> dict[str, Counter[str]]:
+    """Per area the votes of every column, summed over its Wahlbezirke."""
+    drew: dict[str, Counter[str]] = {}
+    for line in lines:
+        votes = drew.setdefault(area_of(section, line), Counter())
+        for column in columns:
+            votes[column] += count(line, column)
+    return drew
+
+
+def options_by_area(
+    release: Release,
+    section: str,
+    columns: list[str],
+    lines: list[Line],
+    where: Path,
+    listed: Candidacies | None = None,
+) -> dict[str, dict[str, str]]:
+    """Per area the columns that stood there, each with its option.
+
+    A column stood where it drew at least one vote. Where ``listed`` is given, a party
+    stood for the Erststimme in the Wahlkreise the sheet of candidacies names, with or
+    without votes. A party column gives the slug of the party. A column of an
+    Einzelbewerber gives the id of a candidate, numbered within the Wahlkreis in the
+    order of the columns.
+
+    Raises
+    ------
+    InputError
+        If a column is neither a known party nor an Einzelbewerber, an Einzelbewerber
+        got Zweitstimmen, or a party got Erststimmen where ``listed`` has no candidate.
+    """
+    by_sheet = listed is not None and section == "erststimme"
+    found: dict[str, dict[str, str]] = {}
+    for area, votes in votes_by_area(section, columns, lines).items():
+        single = 0
+        found[area] = {}
+        for column in columns:
+            if by_sheet and column in PARTIES and listed is not None:
+                if (column, area) in listed.parties:
+                    found[area][column] = PARTIES[column]
+                elif votes[column]:
+                    raise InputError(f"{where}: {column} has Erststimmen in {area}, no candidate")
+                continue
+            if votes[column] == 0:
+                continue
+            if column in PARTIES:
+                found[area][column] = PARTIES[column]
+            elif EINZELBEWERBER.fullmatch(column) or column in release.einzelbewerber:
+                if section != "erststimme":
+                    raise InputError(f"{where}: Zweitstimmen for the Einzelbewerber {column!r}")
+                single += 1
+                found[area][column] = f"{area}.einzelbewerber.{single}"
+            else:
+                raise InputError(f"{where}: the column {column!r} is no known party")
+    return found
+
+
+def tally_rows(
+    release: Release,
+    sheets: dict[str, tuple[list[str], list[Line]]],
+    where: Path,
+    listed: Candidacies | None = None,
+) -> tuple[list[TallyRow], dict[str, str | None]]:
+    """The tally rows in the order of the workbook, and the options they name.
+
+    Raises
+    ------
+    InputError
+        If the sheets do not describe the same Wahlbezirke, a line does not add up, or a
+        Briefwahlbezirk has Wahlberechtigte.
+    """
+    rows: list[TallyRow] = []
+    options: dict[str, str | None] = {}
+    first = next(iter(sheets.values()))[1]
+    for line in first:
+        unit, brief = unit_of(line), is_brief(line)
+        if brief and count(line, ELIGIBLE) != 0:
+            raise InputError(f"{where}: {unit}: a Briefwahlbezirk with Wahlberechtigte")
+        if not brief:
+            rows.append(TallyRow(unit, "eligible", None, None, None, count(line, ELIGIBLE)))
+        rows.append(
+            TallyRow(unit, "voters", None, "brief" if brief else "urne", None, count(line, VOTERS))
+        )
+    by_unit: dict[str, list[TallyRow]] = {}
+    for section, (columns, lines) in sheets.items():
+        if [unit_of(line) for line in lines] != [unit_of(line) for line in first]:
+            raise InputError(f"{where}: the sheets do not list the same Wahlbezirke in one order")
+        stood = options_by_area(release, section, columns, lines, where, listed)
+        for line, other in zip(lines, first):
+            unit = unit_of(line)
+            if (line[ELIGIBLE], line[VOTERS]) != (other[ELIGIBLE], other[VOTERS]):
+                raise InputError(f"{where}: {unit}: the sheets differ in {ELIGIBLE} or {VOTERS}")
+            channel = "brief" if is_brief(line) else "urne"
+            mine = by_unit.setdefault(unit, [])
+            mine.append(TallyRow(unit, "invalid", section, channel, None, count(line, INVALID)))
+            if sum(count(line, column) for column in columns) != count(line, VALID):
+                raise InputError(f"{where}: {unit}: the {section} columns are not {VALID}")
+            for column, option in stood[area_of(section, line)].items():
+                options[option] = PARTIES.get(column)
+                mine.append(TallyRow(unit, "votes", section, channel, option, count(line, column)))
+    ordered: list[TallyRow] = []
+    for row in rows:
+        ordered.append(row)
+        if row.kind == "voters":
+            ordered.extend(by_unit[row.unit])
+    return ordered, options
+
+
+def hierarchies(lines: list[Line], where: Path) -> dict[str, Hierarchy]:
+    """The electoral hierarchy (Land, Bezirk, Wahlkreis), the two halves of the city and
+    the Wahlkreise of the Bundestag, each down to the Wahlbezirke."""
+    land: tuple[str, str | None] = ("land", None)
+    electoral, halves, federal = {"de.be": land}, {"de.be": land}, {"de.be": land}
+    for line in lines:
+        unit = unit_of(line)
+        level = "briefwahlbezirk" if is_brief(line) else "wahlbezirk"
+        if unit in electoral:
+            raise InputError(f"{where}: {unit} is listed twice")
+        if line[OSTWEST] not in STADTHAELFTEN:
+            raise InputError(f"{where}: {unit}: {OSTWEST} is {line[OSTWEST]!r}")
+        half = f"de.be.{STADTHAELFTEN[line[OSTWEST]]}"
+        bundestag = f"de.bund.wk.{int(line[BUNDESTAGSWAHLKREIS]):03d}"
+        electoral[bezirk_of(line)] = ("bezirk", "de.be")
+        electoral[wahlkreis_of(line)] = ("wahlkreis", bezirk_of(line))
+        electoral[unit] = (level, wahlkreis_of(line))
+        halves[half] = ("stadthaelfte", "de.be")
+        halves[unit] = (level, half)
+        federal[bundestag] = ("bundestagswahlkreis", "de.be")
+        federal[unit] = (level, bundestag)
+    return {
+        "electoral": Hierarchy("electoral", electoral),
+        "stadthaelfte": Hierarchy("stadthaelfte", halves),
+        "bundestagswahlkreis": Hierarchy("bundestagswahlkreis", federal),
+    }
+
+
+def described(workbook: Any, where: Path) -> tuple[str, int, int]:
+    """What the workbook says of itself: its title, how many lines a sheet has, and the
+    year it was published. The licence it states must be CC BY 3.0 DE."""
+    notes = {
+        str(row[0]).strip(): row[1]
+        for row in cells_of(workbook, "Erläuterungen", where)[:12]
+        if len(row) > 1 and row[0] is not None
+    }
+    imprint = " ".join(
+        str(cell) for row in cells_of(workbook, "Impressum", where) for cell in row if cell
+    )
+    year = re.search(r"Potsdam,\s*(\d{4})", imprint)
+    if "Inhalt der Daten" not in notes or "Zahl der Datensätze" not in notes or year is None:
+        raise InputError(f"{where}: the workbook does not describe itself as expected")
+    if "Namensnennung 3.0 Deutschland" not in imprint and LICENCE_URL not in imprint:
+        raise InputError(f"{where}: the workbook does not state the licence CC BY 3.0 DE")
+    title = re.sub(r"\s+", " ", str(notes["Inhalt der Daten"])).strip()
+    return title, int(notes["Zahl der Datensätze"]), int(year.group(1))
+
+
+@dataclass(frozen=True)
+class Candidacies:
+    """Who stood in which Wahlkreis, as the sheet ``AGH_Kandidaturen`` says."""
+
+    parties: frozenset[tuple[str, str]]  # column of the party and Wahlkreis
+    number_single: dict[str, int]  # Wahlkreis -> how many Einzelbewerber stood there
+    kinds: dict[str, str]  # column of the party -> L, B or W
+
+
+def read_candidacies(workbook: Any, sheet: str, where: Path) -> Candidacies:
+    """The sheet of candidacies, with the Einzelbewerber counted per Wahlkreis.
+
+    The sheet names the Einzelbewerber by person or only as ``EB``, so they are not
+    matched by name with the columns of the results.
+    """
+    parties: set[tuple[str, str]] = set()
+    number_single: Counter[str] = Counter()
+    kinds: dict[str, str] = {}
+    for name, kind, area in candidacies(workbook, sheet, where):
+        if kind not in ("L", "B", "W"):
+            raise InputError(f"{where}, sheet {sheet}: {name} is of kind {kind!r}")
+        if name in PARTIES:
+            parties.add((name, area))
+            kinds[name] = kind
+        else:
+            number_single[area] += 1
+    return Candidacies(frozenset(parties), dict(number_single), kinds)
+
+
+def candidacies(workbook: Any, sheet: str, where: Path) -> Iterator[tuple[str, str, str]]:
+    """Who stood in which Wahlkreis, from ``AGH_Kandidaturen``: name, kind, Wahlkreis.
+
+    The sheet has one row per party or Einzelbewerber. After the name comes the kind of
+    its lists (``L`` a Landesliste, ``B`` Bezirkslisten, ``W`` Wahlkreise only), then one
+    cell per Wahlkreis, holding the number of the Wahlkreis where a candidate stood. The
+    name of a Bezirk stands above its first Wahlkreis. The last two columns repeat the
+    name.
+    """
+    rows = cells_of(workbook, sheet, where)
+    top = next(i for i, row in enumerate(rows) if row[2] == "Art")
+    areas: list[tuple[int, int]] = []  # Bezirk and Wahlkreis of each column
+    for cell in rows[top][3:-2]:
+        if cell not in (None, ""):
+            areas.append((len({bezirk for bezirk, _ in areas}) + 1, 1))
+        else:
+            areas.append((areas[-1][0], areas[-1][1] + 1))
+    for row in rows[top + 1 :]:
+        if row[1] in (None, ""):
+            continue
+        for (bezirk, wahlkreis), cell in zip(areas, row[3:-2]):
+            if cell in (None, ""):
+                continue
+            if int(cell) != wahlkreis:
+                raise InputError(f"{where}, sheet {sheet}: {row[1]}: {cell!r} under {wahlkreis}")
+            yield (
+                str(row[1]).strip(),
+                str(row[2]).strip(),
+                f"de.be.bez.{bezirk:02d}.wk.{wahlkreis:03d}",
+            )
+
+
+def check_candidacies(
+    release: Release,
+    listed: Candidacies,
+    sheets: dict[str, tuple[list[str], list[Line]]],
+    where: Path,
+) -> list[str]:
+    """Compare the votes with what the sheet of candidacies says.
+
+    Every Wahlkreis must have as many Einzelbewerber with votes as the sheet lists, a
+    party with a Landesliste must have Zweitstimmen in every Bezirk, and a party
+    without a list none.
+
+    Returns
+    -------
+    list of str
+        The candidates of a party who are listed and got no vote in their whole
+        Wahlkreis, as ``<column> in <Wahlkreis>``. They keep their rows of zero.
+    """
+    columns, lines = sheets["erststimme"]
+    drew = votes_by_area("erststimme", columns, lines)
+    for area, votes in drew.items():
+        single = sum(1 for column in columns if column not in PARTIES and votes[column])
+        if single != listed.number_single.get(area, 0):
+            raise InputError(
+                f"{where}: {area}: {single} Einzelbewerber with votes, "
+                f"{listed.number_single.get(area, 0)} listed"
+            )
+    zweit_columns, zweit_lines = sheets["zweitstimme"]
+    lists = options_by_area(release, "zweitstimme", zweit_columns, zweit_lines, where)
+    for name, kind in listed.kinds.items():
+        with_votes = sum(1 for options in lists.values() if name in options)
+        if (kind == "L" and with_votes != len(lists)) or (kind == "W" and with_votes):
+            raise InputError(
+                f"{where}: {name} is of kind {kind}, Zweitstimmen in {with_votes} Bezirke"
+            )
+    return sorted(
+        f"{column} in {area}" for column, area in listed.parties if not drew[area][column]
+    )
+
+
+def check_published(release: Release, rows: list[TallyRow], where: Path) -> int:
+    """Compare the sums over the Land with the totals in ``release.published``."""
+    sums: Counter[Key] = Counter()
+    for row in rows:
+        option = None if row.option is None or ".einzelbewerber." in row.option else row.option
+        if row.kind == "votes" and option is None:
+            continue  # an Einzelbewerber has no total of the Land
+        sums[(row.kind, row.section, option)] += row.count
+    wrong = {
+        key: (number, sums[key]) for key, number in release.published.items() if sums[key] != number
+    }
+    if wrong:
+        raise InputError(f"{where}: published and summed differ: {wrong}")
+    return len(release.published)
+
+
+def make(release: Release, folder: Path, archive: Path) -> None:
+    """Read the workbook in ``folder``, check it and write the bundle."""
+    path = folder / release.file
+    workbook = open_workbook(release, path)
+    title, number_lines, year = described(workbook, path)
+    sheets = {
+        section: read_lines(workbook, sheet, path) for section, sheet in release.sheets.items()
+    }
+    for section, (_, lines) in sheets.items():
+        if len(lines) != number_lines:
+            raise InputError(
+                f"{path}: {len(lines)} lines of {section}, the workbook says {number_lines}"
+            )
+    listed = read_candidacies(workbook, release.candidacies, path) if release.candidacies else None
+    rows, options = tally_rows(release, sheets, path, listed)
+    compared = check_published(release, rows, path)
+    stood = 0
+    if listed is None:
+        note = (
+            "A row is written where the option drew at least one vote in its area "
+            "(Erststimme: Wahlkreis, Zweitstimme: Bezirk); the workbook does not tell a "
+            "party without votes from one that did not stand."
+        )
+    else:
+        stood = len(listed.parties) + sum(listed.number_single.values())
+        note = (
+            f"The Erststimme rows of a party follow the sheet {release.candidacies}. A list "
+            "has Zweitstimme rows in the Bezirke where it drew at least one vote, an "
+            "Einzelbewerber rows where the column drew one."
+        )
+        without = check_candidacies(release, listed, sheets, path)
+        if without:
+            note += f" Listed and without a vote in the whole Wahlkreis: {', '.join(without)}."
+    if release.published:
+        note += f" {compared} totals of the Land agree with {release.published_source}."
+    else:
+        note += " No second publication of the totals was compared."
+    bundle = Bundle(
+        body=BODY,
+        day=release.day,
+        kinds=("eligible", "voters", "invalid", "votes"),
+        sections=tuple(sheets),
+        channels=("urne", "brief"),
+        tally=Tally(rows),
+        options=options,
+        hierarchies=hierarchies(next(iter(sheets.values()))[1], path),
+        source={
+            "publisher": "Amt für Statistik Berlin-Brandenburg",
+            "title": title,
+            "url": release.url,
+            "licence": "CC-BY-3.0-DE",
+            "attribution": (
+                f"Amt für Statistik Berlin-Brandenburg, Potsdam, {year}; Lizenz: Creative "
+                f"Commons Namensnennung 3.0 Deutschland (CC BY 3.0 DE), {LICENCE_URL}; "
+                f"Datensatz: {release.url}; die Daten wurden geändert "
+                "(Abgeordnetenhauswahl in eine lange Tabelle je Wahlbezirk umgeformt)."
+            ),
+            "retrieved": release.retrieved,
+            "sha256": release.sha256,
+        },
+        build={
+            "maker": "makers/de_be_abgeordnetenhaus.py",
+            "made_on": date.today(),
+            "note": note,
+        },
+    )
+    target = archive / "elections" / get_folder(BODY) / release.day.isoformat()
+    if target.exists():
+        shutil.rmtree(target)  # a bundle is built whole, never patched
+    write_bundle(bundle, target)
+    (target / "as_found").mkdir()
+    shutil.copyfile(path, target / "as_found" / release.file)
+    back = read_bundle(target)
+    if back.tally.rows != bundle.tally.rows or back.options != bundle.options:
+        raise InputError(f"{target}: the bundle does not read back as written")
+    print(
+        f"{release.day}: {len(back.tally)} rows, {len(back.tally.get_units())} units, "
+        f"{len(options)} options, {compared} published totals and {stood} candidacies "
+        f"matched, written to {target}"
+    )
+
+
+DOWNLOADS = "https://download.statistik-berlin-brandenburg.de"
+RETRIEVED = date(2026, 12, 30)
+TWO_SHEETS = {"erststimme": "Erststimme", "zweitstimme": "Zweitstimme"}
+TWO_SHEETS_2021 = {"erststimme": "AGH_W1", "zweitstimme": "AGH_W2"}
+
+REPORTS = "https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte"
+
+
+def land_totals(
+    eligible: int, voters: int, invalid: dict[str, int], votes: dict[str, dict[str, int]]
+) -> dict[Key, int]:
+    """The totals of the Land of one final report, keyed like the sums of a tally.
+
+    Parameters
+    ----------
+    eligible, voters : int
+        Wahlberechtigte and Wähler.
+    invalid : dict of str to int
+        The invalid votes per section.
+    votes : dict of str to dict of str to int
+        Per section the votes of the larger parties, by slug.
+    """
+    totals: dict[Key, int] = {("eligible", None, None): eligible, ("voters", None, None): voters}
+    for section, number in invalid.items():
+        totals[("invalid", section, None)] = number
+    for section, parties in votes.items():
+        for party, number in parties.items():
+            totals[("votes", section, party)] = number
+    return totals
+
+
+RELEASES = (
+    Release(
+        day=date(1990, 12, 2),
+        file="DL_BE_AH1990.xlsx",
+        url=f"{DOWNLOADS}/76fda02de8ccb9ca/691826c8aa39/DL_BE_AH1990.xlsx",
+        retrieved=RETRIEVED,
+        sha256="b8b7c1b67d095f434a25ae98d24da0fddcb72594b04321c16244907a9ded6f92",
+        published=land_totals(
+            eligible=2524553,
+            voters=2040709,
+            invalid={"zweitstimme": 18364},
+            votes={
+                "zweitstimme": {
+                    "cdu": 815382,
+                    "spd": 614075,
+                    "pds": 184820,
+                    "gruene-al": 100839,
+                    "buendnis-90-gruene": 87891,
+                    "fdp": 143080,
+                    "rep": 62041,
+                    "oedp": 5160,
+                    "dsu": 4539,
+                    "ddd": 1371,
+                }
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1, and landeswahlleiter_bt_1990_bea.pdf, Tab. 1.2 and 3.2.1, at {REPORTS})",
+        sheets={"zweitstimme": "Zweitstimme"},
+    ),
+    Release(
+        day=date(1995, 10, 22),
+        file="DL_BE_AB1995.xlsx",
+        url=f"{DOWNLOADS}/c863dafb3cdb1d3d/1b1c0437df75/DL_BE_AB1995.xlsx",
+        retrieved=RETRIEVED,
+        sha256="6de4726021576ac7df38af89f767d8eb8f405d77e8e97d7a413b80346a77772f",
+        published=land_totals(
+            eligible=2479735,
+            voters=1700000,
+            invalid={"erststimme": 33323, "zweitstimme": 24683},
+            votes={
+                "erststimme": {
+                    "cdu": 633196,
+                    "spd": 433729,
+                    "pds": 250853,
+                    "gruene": 215667,
+                    "rep": 47848,
+                    "fdp": 29880,
+                },
+                "zweitstimme": {
+                    "cdu": 625005,
+                    "spd": 393245,
+                    "pds": 244196,
+                    "gruene": 219990,
+                    "rep": 45462,
+                    "fdp": 42391,
+                    "graue": 28356,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (landeswahlleiter_ah_bvv_4j-95_bea.pdf, Tab. 1.1.1 and 1.4, and landeswahlleiterbericht_ah1999.pdf, Tab. 1.3, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(1999, 10, 10),
+        file="DL_BE_AB1999.xlsx",
+        url=f"{DOWNLOADS}/df9a67896a79bebc/f62e32379f1e/DL_BE_AB1999.xlsx",
+        retrieved=RETRIEVED,
+        sha256="484b1bb4c431d30fc852562f9845ccf32ce4257e6cd1ce947ef1cfc6b1468ade",
+        published=land_totals(
+            eligible=2414493,
+            voters=1582407,
+            invalid={"erststimme": 27470, "zweitstimme": 17646},
+            votes={
+                "erststimme": {
+                    "cdu": 662482,
+                    "spd": 386586,
+                    "pds": 287558,
+                    "gruene": 139930,
+                    "fdp": 28566,
+                },
+                "zweitstimme": {
+                    "cdu": 637311,
+                    "spd": 349731,
+                    "pds": 276869,
+                    "gruene": 155322,
+                    "rep": 41814,
+                    "fdp": 34280,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah1999.pdf, Tab. 1.3, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(2001, 10, 21),
+        file="DL_BE_AB2001.xlsx",
+        url=f"{DOWNLOADS}/908b142cb62c39f7/c0729b1457ec/DL_BE_AB2001.xlsx",
+        retrieved=RETRIEVED,
+        sha256="b2fd39a2942740eb090a515e8c7cb5b0fc38220eab95f39ec0e33d007be4ea39",
+        published=land_totals(
+            eligible=2417574,
+            voters=1645673,
+            invalid={"erststimme": 32630, "zweitstimme": 21359},
+            votes={
+                "erststimme": {
+                    "spd": 547345,
+                    "cdu": 435135,
+                    "pds": 327528,
+                    "fdp": 143364,
+                    "gruene": 137626,
+                },
+                "zweitstimme": {
+                    "spd": 481772,
+                    "cdu": 385692,
+                    "pds": 366292,
+                    "fdp": 160953,
+                    "gruene": 148066,
+                    "graue": 22093,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah2001.pdf, Tab. 1.3, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(2006, 9, 17),
+        file="DL_BE_AB2006.xlsx",
+        url=f"{DOWNLOADS}/f0eff065eb995701/7b6b51288e80/DL_BE_AB2006.xlsx",
+        retrieved=RETRIEVED,
+        sha256="ed6e681fd3178c2db48932dd951d81c244a3b8d3e377839821de6c266827a80a",
+        published=land_totals(
+            eligible=2425480,
+            voters=1407754,
+            invalid={"erststimme": 41988, "zweitstimme": 28241},
+            votes={
+                "erststimme": {
+                    "spd": 466001,
+                    "cdu": 339143,
+                    "linkspartei-pds": 195501,
+                    "gruene": 176153,
+                    "fdp": 97235,
+                    "wasg": 52086,
+                },
+                "zweitstimme": {
+                    "spd": 424054,
+                    "cdu": 294026,
+                    "linkspartei-pds": 185185,
+                    "gruene": 180865,
+                    "fdp": 104584,
+                    "graue": 52884,
+                    "wasg": 40504,
+                    "npd": 35229,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (landeswahlleiterbericht_ah06.pdf, Tab. 1.3, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(2011, 9, 18),
+        file="DL_BE_AB2011.xlsx",
+        url=f"{DOWNLOADS}/d9502c352fcd146a/fbe7434dddd2/DL_BE_AB2011.xlsx",
+        retrieved=RETRIEVED,
+        sha256="a2622196e1c79fa224e294cc686cd2e5d10bf5e967c1d71ab4b94dce5fab2818",
+        published=land_totals(
+            eligible=2469716,
+            voters=1487487,
+            invalid={"erststimme": 31515, "zweitstimme": 23992},
+            votes={
+                "erststimme": {
+                    "spd": 453768,
+                    "cdu": 371201,
+                    "gruene": 266511,
+                    "linke": 183452,
+                    "piraten": 73333,
+                },
+                "zweitstimme": {
+                    "spd": 413332,
+                    "cdu": 341158,
+                    "gruene": 257063,
+                    "linke": 171050,
+                    "piraten": 130105,
+                    "npd": 31241,
+                    "fdp": 26943,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (sb_b7-2-3-j05-11_be.pdf, Tab. 1.2, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(2016, 9, 18),
+        file="DL_BE_EE_WB_AH2016.xlsx",
+        url=f"{DOWNLOADS}/9a30c44fd09550bd/08c09bad46f6/DL_BE_EE_WB_AH2016.xlsx",
+        retrieved=RETRIEVED,
+        sha256="6fd49a04ae06b736c3cefca4f3a13c2d1c3de6ae95e3324a1f1364920dfdad07",
+        published=land_totals(
+            eligible=2485379,
+            voters=1662476,
+            invalid={"erststimme": 27968, "zweitstimme": 25694},
+            votes={
+                "erststimme": {
+                    "spd": 404350,
+                    "cdu": 323354,
+                    "linke": 251736,
+                    "gruene": 257046,
+                    "afd": 230331,
+                    "fdp": 90719,
+                },
+                "zweitstimme": {
+                    "spd": 352430,
+                    "cdu": 287997,
+                    "linke": 255701,
+                    "gruene": 248324,
+                    "afd": 231492,
+                    "fdp": 109500,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2016j05_be-1.pdf, Tab. 1, at {REPORTS})",
+        sheets=TWO_SHEETS,
+    ),
+    Release(
+        day=date(2021, 9, 26),
+        file="DL_BE_AGHBVV2021.xlsx",
+        url=f"{DOWNLOADS}/641b9780548f801f/c1f241717b0f/DL_BE_AGHBVV2021.xlsx",
+        retrieved=RETRIEVED,
+        sha256="16eee806248a30cd59b75f42cb347a4180ecde244a643d9c26680b51f5c00ec1",
+        published=land_totals(
+            eligible=2447600,
+            voters=1844278,
+            invalid={"erststimme": 25974, "zweitstimme": 17865},
+            votes={
+                "erststimme": {
+                    "spd": 422754,
+                    "gruene": 361636,
+                    "cdu": 355696,
+                    "linke": 252470,
+                    "afd": 146091,
+                    "fdp": 119226,
+                },
+                "zweitstimme": {
+                    "spd": 390329,
+                    "gruene": 343871,
+                    "cdu": 328587,
+                    "linke": 256063,
+                    "afd": 145712,
+                    "fdp": 130201,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2021j05_be_ah_bvv-2.pdf, Tab. 1, at {REPORTS})",
+        sheets=TWO_SHEETS_2021,
+        einzelbewerber=(
+            "Buhl",
+            "Bunte",
+            "Elmenthaler",
+            "Hinz",
+            "Kirschtowski",
+            "Pape",
+            "Sah",
+            "Snelinski",
+            "Wadehn",
+            "Weimer",
+            "Witte",
+            "Worbs",
+        ),
+        candidacies="AGH_Kandidaturen",
+    ),
+    Release(
+        day=date(2023, 2, 12),
+        file="DL_BE_AGHBVV2023.xlsx",
+        url=f"{DOWNLOADS}/c6fffa8361dd1404/a8cc1bc593d9/DL_BE_AGHBVV2023.xlsx",
+        retrieved=RETRIEVED,
+        sha256="66cef4c0180b42a8de7ba683579545bd989b51b597c274a6d3a481002ddc2caa",
+        published=land_totals(
+            eligible=2431776,
+            voters=1529558,
+            invalid={"erststimme": 13409, "zweitstimme": 11039},
+            votes={
+                "erststimme": {
+                    "cdu": 449990,
+                    "spd": 301851,
+                    "gruene": 290026,
+                    "linke": 186473,
+                    "afd": 136426,
+                    "fdp": 58381,
+                },
+                "zweitstimme": {
+                    "cdu": 428228,
+                    "spd": 279017,
+                    "gruene": 278964,
+                    "linke": 185119,
+                    "afd": 137871,
+                    "fdp": 70416,
+                },
+            },
+        ),
+        published_source=f"the final report of the Landeswahlleiter (sb_b07-02-03_2023j05_be_79a.pdf, Tab. 1, at {REPORTS})",
+        sheets=TWO_SHEETS_2021,
+        candidacies="AGH_Kandidaturen",
+    ),
+)
+
+if __name__ == "__main__":
+    years = {int(year) for year in sys.argv[2:]}
+    for chosen in RELEASES:
+        if not years or chosen.day.year in years:
+            make(chosen, Path(sys.argv[1]), Path(__file__).resolve().parents[1])

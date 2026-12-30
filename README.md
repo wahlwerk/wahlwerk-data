@@ -8,6 +8,15 @@ file.
 
 | Folder | Election | Result | Counted per | Rows |
 | --- | --- | --- | --- | --- |
+| `elections/de/be/abgeordnetenhaus/1990-12-02/` | Abgeordnetenhaus von Berlin | final, Zweitstimmen only | Wahlbezirk | 38373 |
+| `elections/de/be/abgeordnetenhaus/1995-10-22/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 85887 |
+| `elections/de/be/abgeordnetenhaus/1999-10-10/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 77243 |
+| `elections/de/be/abgeordnetenhaus/2001-10-21/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 64824 |
+| `elections/de/be/abgeordnetenhaus/2006-09-17/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 100772 |
+| `elections/de/be/abgeordnetenhaus/2011-09-18/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 68048 |
+| `elections/de/be/abgeordnetenhaus/2016-09-18/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 71989 |
+| `elections/de/be/abgeordnetenhaus/2021-09-26/` | Abgeordnetenhaus von Berlin | final, repeated in 2023 | Wahlbezirk | 167042 |
+| `elections/de/be/abgeordnetenhaus/2023-02-12/` | Abgeordnetenhaus von Berlin, repeat of the election of 2021 | final | Wahlbezirk | 162784 |
 | `elections/de/be/abgeordnetenhaus/2026-09-20/` | Abgeordnetenhaus von Berlin | final | Wahlbezirk | 113077 |
 | `elections/de/mv/landtag/1990-10-14/` | Landtag Mecklenburg-Vorpommern | final, without Briefwahl | Gemeinde | 19440 |
 | `elections/de/mv/landtag/1994-10-16/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 49908 |
@@ -67,10 +76,22 @@ published final result by `makers/de_mv_landtag.py`, which checks the checksums 
 files and compares the bundle with every sum the publisher gives per Wahlkreis, per
 Gemeinde and for the Land. Each `election.toml` names its maker in `[build]`.
 
+The nine elections to the Abgeordnetenhaus von Berlin from 1990 to 2023 were built by
+`makers/de_be_abgeordnetenhaus.py` from the workbooks of the Amt für Statistik
+Berlin-Brandenburg, which are kept in `as_found/`. The maker checks the checksum and the
+number of lines of each workbook and that every line adds up, and it compares the sums
+over the Land with the final report of the Landeswahlleiter. The workbooks write `0` both
+for no votes and for a party that did not stand; the note in `[build]` says how each
+bundle tells the two apart. For 1990 the Erststimmen are not published per Wahlbezirk.
+Run on the workbook of 2026, the maker gives the counts of the converted bundle of 2026,
+row for row. That bundle calls a Briefwahlbezirk `wbz`, the nine new ones `bwbz`, because
+until 2001 a Briefwahlbezirk can carry the number of a Wahlbezirk.
+
 ```bash
 uv sync
 uv run python makers/convert_schema3.py <old archive> <old golden tests>
 uv run python makers/de_mv_landtag.py <folder with the published files>
+uv run python makers/de_be_abgeordnetenhaus.py <folder with the workbooks>
 uv run python makers/de_st_landtag_2021_term.py <list of candidates.pdf> <113stzg.pdf>
 ```
 

@@ -1,0 +1,21 @@
+schema = 5
+body = "de.be.abgeordnetenhaus"
+date = 2006-09-17
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "stadthaelfte", "bundestagswahlkreis"]
+
+[source]
+publisher = "Amt für Statistik Berlin-Brandenburg"
+title = "Endgültige Ergebnisse der Wahlen zum Abgeordnetenhaus von Berlin und zu den Bezirksverordnetenversammlungen am 17. September 2006"
+url = "https://download.statistik-berlin-brandenburg.de/f0eff065eb995701/7b6b51288e80/DL_BE_AB2006.xlsx"
+licence = "CC-BY-3.0-DE"
+attribution = "Amt für Statistik Berlin-Brandenburg, Potsdam, 2015; Lizenz: Creative Commons Namensnennung 3.0 Deutschland (CC BY 3.0 DE), http://creativecommons.org/licenses/by/3.0/de/; Datensatz: https://download.statistik-berlin-brandenburg.de/f0eff065eb995701/7b6b51288e80/DL_BE_AB2006.xlsx; die Daten wurden geändert (Abgeordnetenhauswahl in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-12-30
+sha256 = "ed6e681fd3178c2db48932dd951d81c244a3b8d3e377839821de6c266827a80a"
+
+[build]
+maker = "makers/de_be_abgeordnetenhaus.py"
+made_on = 2026-12-30
+note = "A row is written where the option drew at least one vote in its area (Erststimme: Wahlkreis, Zweitstimme: Bezirk); the workbook does not tell a party without votes from one that did not stand. 18 totals of the Land agree with the final report of the Landeswahlleiter (landeswahlleiterbericht_ah06.pdf, Tab. 1.3, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."

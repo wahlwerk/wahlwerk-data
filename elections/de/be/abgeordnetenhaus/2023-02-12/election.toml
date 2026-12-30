@@ -1,0 +1,21 @@
+schema = 5
+body = "de.be.abgeordnetenhaus"
+date = 2023-02-12
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "stadthaelfte", "bundestagswahlkreis"]
+
+[source]
+publisher = "Amt für Statistik Berlin-Brandenburg"
+title = "Endgültiges Ergebnis für die Wiederholungswahlen zum 19. Abgeordnetenhauswahl und zu den Bezirksverordnetenversammlungen im Land Berlin am 12. Februar 2023 (Hauptwahl am 26. September 2021)"
+url = "https://download.statistik-berlin-brandenburg.de/c6fffa8361dd1404/a8cc1bc593d9/DL_BE_AGHBVV2023.xlsx"
+licence = "CC-BY-3.0-DE"
+attribution = "Amt für Statistik Berlin-Brandenburg, Potsdam, 2023; Lizenz: Creative Commons Namensnennung 3.0 Deutschland (CC BY 3.0 DE), http://creativecommons.org/licenses/by/3.0/de/; Datensatz: https://download.statistik-berlin-brandenburg.de/c6fffa8361dd1404/a8cc1bc593d9/DL_BE_AGHBVV2023.xlsx; die Daten wurden geändert (Abgeordnetenhauswahl in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-12-30
+sha256 = "66cef4c0180b42a8de7ba683579545bd989b51b597c274a6d3a481002ddc2caa"
+
+[build]
+maker = "makers/de_be_abgeordnetenhaus.py"
+made_on = 2026-12-30
+note = "The Erststimme rows of a party follow the sheet AGH_Kandidaturen. A list has Zweitstimme rows in the Bezirke where it drew at least one vote, an Einzelbewerber rows where the column drew one. Listed and without a vote in the whole Wahlkreis: FREIE WÄHLER in de.be.bez.06.wk.003. 16 totals of the Land agree with the final report of the Landeswahlleiter (sb_b07-02-03_2023j05_be_79a.pdf, Tab. 1, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."

@@ -1,0 +1,21 @@
+schema = 5
+body = "de.be.abgeordnetenhaus"
+date = 2011-09-18
+kinds = ["eligible", "voters", "invalid", "votes"]
+sections = ["erststimme", "zweitstimme"]
+channels = ["urne", "brief"]
+hierarchies = ["electoral", "stadthaelfte", "bundestagswahlkreis"]
+
+[source]
+publisher = "Amt für Statistik Berlin-Brandenburg"
+title = "Endgültige Ergebnisse der Wahlen zum Abgeordnetenhaus von Berlin und zu den Bezirksverordnetenversammlungen am 18. September 2011"
+url = "https://download.statistik-berlin-brandenburg.de/d9502c352fcd146a/fbe7434dddd2/DL_BE_AB2011.xlsx"
+licence = "CC-BY-3.0-DE"
+attribution = "Amt für Statistik Berlin-Brandenburg, Potsdam, 2015; Lizenz: Creative Commons Namensnennung 3.0 Deutschland (CC BY 3.0 DE), http://creativecommons.org/licenses/by/3.0/de/; Datensatz: https://download.statistik-berlin-brandenburg.de/d9502c352fcd146a/fbe7434dddd2/DL_BE_AB2011.xlsx; die Daten wurden geändert (Abgeordnetenhauswahl in eine lange Tabelle je Wahlbezirk umgeformt)."
+retrieved = 2026-12-30
+sha256 = "a2622196e1c79fa224e294cc686cd2e5d10bf5e967c1d71ab4b94dce5fab2818"
+
+[build]
+maker = "makers/de_be_abgeordnetenhaus.py"
+made_on = 2026-12-30
+note = "A row is written where the option drew at least one vote in its area (Erststimme: Wahlkreis, Zweitstimme: Bezirk); the workbook does not tell a party without votes from one that did not stand. 16 totals of the Land agree with the final report of the Landeswahlleiter (sb_b7-2-3-j05-11_be.pdf, Tab. 1.2, at https://www.berlin.de/wahlen/historie/berliner-wahlen/ergebnisberichte)."

@@ -3,7 +3,10 @@ name = "wahlwerk-data"
 version = "0.1.0"
 description = "The archive of wahlwerk and the makers of its bundles"
 requires-python = ">=3.10"
-dependencies = ["wahlwerk"]
+dependencies = [
+    "openpyxl>=3.1.5",
+    "wahlwerk",
+]
 
 [tool.uv]
 package = false
