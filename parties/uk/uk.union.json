@@ -1,0 +1,1215 @@
+{
+  "schema": 1,
+  "name": "uk.union",
+  "description": "Parties that have contested general elections to the House of Commons since 2010, keyed by party slug. Names and short names are those of the House of Commons Library.",
+  "parties": {
+    "a-vote-against-mp-expense-abuse": {
+      "name": "A Vote Against MP Expense Abuse",
+      "short_name": "MPEA"
+    },
+    "abolish-the-welsh-assembly-party": {
+      "name": "Abolish the Welsh Assembly Party",
+      "short_name": "AWA"
+    },
+    "advance-together": {
+      "name": "Advance Together",
+      "short_name": "Adv"
+    },
+    "al-zebabist-nation-of-ooog": {
+      "name": "Al-Zebabist Nation of Ooog",
+      "short_name": "AZNO"
+    },
+    "alba-party": {
+      "name": "Alba Party",
+      "short_name": "Alba"
+    },
+    "all-people-s-party": {
+      "name": "All People's Party",
+      "short_name": "APPL"
+    },
+    "all-the-south-party": {
+      "name": "All The South Party",
+      "short_name": "South"
+    },
+    "alliance": {
+      "name": "Alliance",
+      "short_name": "APNI"
+    },
+    "alliance-for-democracy-and-freedom": {
+      "name": "Alliance for Democracy and Freedom",
+      "short_name": "ADF"
+    },
+    "alliance-for-green-socialism": {
+      "name": "Alliance for Green Socialism",
+      "short_name": "AGS"
+    },
+    "alliance-for-workers-liberty": {
+      "name": "Alliance for Workers' Liberty",
+      "short_name": "AWL"
+    },
+    "alter-change-politics-only-different": {
+      "name": "Alter Change - Politics. Only Different.",
+      "short_name": "ALC"
+    },
+    "animal-protection-party": {
+      "name": "Animal Protection Party",
+      "short_name": "APP"
+    },
+    "animal-welfare-party": {
+      "name": "Animal Welfare Party",
+      "short_name": "ANWP"
+    },
+    "anticapitalists-workers-power": {
+      "name": "Anticapitalists - Workers Power",
+      "short_name": "ACWP"
+    },
+    "aontu": {
+      "name": "Aontú",
+      "short_name": "AONT"
+    },
+    "apni-party": {
+      "name": "Apni Party",
+      "short_name": "APN"
+    },
+    "apolitical-democrats": {
+      "name": "Apolitical Democrats",
+      "short_name": "AD"
+    },
+    "ashfield-independents": {
+      "name": "Ashfield Independents",
+      "short_name": "Ash"
+    },
+    "beer-baccy-and-scratchings": {
+      "name": "Beer, Baccy and Scratchings",
+      "short_name": "Beer"
+    },
+    "best-of-a-bad-bunch": {
+      "name": "Best of a Bad Bunch",
+      "short_name": "Best"
+    },
+    "better-for-bradford": {
+      "name": "Better for Bradford",
+      "short_name": "BFB"
+    },
+    "birkenhead-social-justice-party": {
+      "name": "Birkenhead Social Justice Party",
+      "short_name": "BSJP"
+    },
+    "blaenau-gwent-people-s-voice": {
+      "name": "Blaenau Gwent People's Voice",
+      "short_name": "BGPV"
+    },
+    "blue-environment-party": {
+      "name": "Blue Environment Party",
+      "short_name": "BEP"
+    },
+    "blue-revolution": {
+      "name": "Blue Revolution",
+      "short_name": "BR"
+    },
+    "bournemouth-independent-alliance": {
+      "name": "Bournemouth Independent Alliance",
+      "short_name": "BIA"
+    },
+    "british-democratic-party": {
+      "name": "British Democratic Party",
+      "short_name": "BDP"
+    },
+    "british-independents": {
+      "name": "British Independents",
+      "short_name": "BI"
+    },
+    "british-national-party": {
+      "name": "British National Party",
+      "short_name": "BNP"
+    },
+    "british-unionist-party-b-u-p": {
+      "name": "British Unionist Party B.U.P.",
+      "short_name": "BUP"
+    },
+    "bromsgrove-independent-conservative": {
+      "name": "Bromsgrove Independent Conservative",
+      "short_name": "BIC"
+    },
+    "burnley-and-padiham-independent-party": {
+      "name": "Burnley and Padiham Independent Party",
+      "short_name": "BPI"
+    },
+    "bushra-irfan-of-blackburn": {
+      "name": "Bushra Irfan of Blackburn",
+      "short_name": "BIB"
+    },
+    "cambridge-socialists": {
+      "name": "Cambridge Socialists",
+      "short_name": "Cam Soc"
+    },
+    "campaign": {
+      "name": "Campaign",
+      "short_name": "Cam"
+    },
+    "campaign-for-independent-politicians": {
+      "name": "Campaign for Independent Politicians",
+      "short_name": "CIP"
+    },
+    "cannabis-is-safer-than-alcohol": {
+      "name": "Cannabis Is Safer Than Alcohol",
+      "short_name": "CSA"
+    },
+    "chesterfield-and-north-derbyshire-independents-candi": {
+      "name": "Chesterfield And North Derbyshire Independents (CANDI)",
+      "short_name": "CANDI"
+    },
+    "children-of-the-atom": {
+      "name": "Children of the Atom",
+      "short_name": "COTA"
+    },
+    "christian-movement-for-great-britain": {
+      "name": "Christian Movement for Great Britain",
+      "short_name": "CHM"
+    },
+    "christian-party-proclaiming-christ-s-lordship": {
+      "name": "Christian Party, Proclaiming Christ's Lordship",
+      "short_name": "CHP"
+    },
+    "christian-peoples-alliance": {
+      "name": "Christian Peoples Alliance",
+      "short_name": "CPA"
+    },
+    "church-of-the-militant-elvis-party": {
+      "name": "Church of the Militant Elvis Party",
+      "short_name": "Elvis"
+    },
+    "citizens-for-undead-rights-and-equality": {
+      "name": "Citizens for Undead Rights and Equality",
+      "short_name": "CURE"
+    },
+    "citizens-independent-social-thought-alliance": {
+      "name": "Citizens Independent Social Thought Alliance",
+      "short_name": "CISTA"
+    },
+    "city-independents": {
+      "name": "City Independents",
+      "short_name": "CITY"
+    },
+    "class-war": {
+      "name": "Class War",
+      "short_name": "CW"
+    },
+    "clause-28-children-s-protection-christian-democrats": {
+      "name": "Clause 28, Children's Protection Christian Democrats",
+      "short_name": "C28"
+    },
+    "climate-party": {
+      "name": "Climate Party",
+      "short_name": "Cli"
+    },
+    "common-good": {
+      "name": "Common Good",
+      "short_name": "CG"
+    },
+    "common-sense-party": {
+      "name": "Common Sense Party",
+      "short_name": "CSP"
+    },
+    "communist-future": {
+      "name": "Communist Future",
+      "short_name": "CF"
+    },
+    "communist-league-election-campaign": {
+      "name": "Communist League Election Campaign",
+      "short_name": "Comm L"
+    },
+    "communist-party-of-britain": {
+      "name": "Communist Party of Britain",
+      "short_name": "Comm"
+    },
+    "communities-united-party": {
+      "name": "Communities United Party",
+      "short_name": "CMU"
+    },
+    "compass-party": {
+      "name": "Compass Party",
+      "short_name": "Cmps"
+    },
+    "concordia": {
+      "name": "Concordia",
+      "short_name": "Cncd"
+    },
+    "confelicity": {
+      "name": "Confelicity",
+      "short_name": "CFLY"
+    },
+    "consensus": {
+      "name": "Consensus",
+      "short_name": "Cnsn"
+    },
+    "conservative": {
+      "name": "Conservative",
+      "short_name": "Con"
+    },
+    "count-binface-party": {
+      "name": "Count Binface Party",
+      "short_name": "CBP"
+    },
+    "cross-community-labour-alternative": {
+      "name": "Cross-Community Labour Alternative",
+      "short_name": "CCLA"
+    },
+    "cumbria-first": {
+      "name": "Cumbria First",
+      "short_name": "CF"
+    },
+    "cut-the-deficit": {
+      "name": "Cut The Deficit",
+      "short_name": "CDP"
+    },
+    "democracy-for-chorley": {
+      "name": "Democracy for Chorley",
+      "short_name": "DFC"
+    },
+    "democratic-labour-party": {
+      "name": "Democratic Labour Party",
+      "short_name": "DLP"
+    },
+    "democratic-nationalists": {
+      "name": "Democratic Nationalists",
+      "short_name": "D Nat"
+    },
+    "democratic-reform-party": {
+      "name": "Democratic Reform Party",
+      "short_name": "DRP"
+    },
+    "democratic-unionist-party": {
+      "name": "Democratic Unionist Party",
+      "short_name": "DUP"
+    },
+    "demos-direct-initiative-party": {
+      "name": "Demos Direct Initiative Party",
+      "short_name": "DDI"
+    },
+    "digital-democracy": {
+      "name": "Digital Democracy",
+      "short_name": "DD"
+    },
+    "direct-democracy-communist-party": {
+      "name": "Direct Democracy (Communist) Party",
+      "short_name": "DDCP"
+    },
+    "english-constitution-party": {
+      "name": "English Constitution Party",
+      "short_name": "ECP"
+    },
+    "english-democrats": {
+      "name": "English Democrats",
+      "short_name": "ED"
+    },
+    "english-independence-party": {
+      "name": "English Independence Party",
+      "short_name": "EIP"
+    },
+    "equal-parenting-alliance": {
+      "name": "Equal Parenting Alliance",
+      "short_name": "EPA"
+    },
+    "europeans-party": {
+      "name": "Europeans Party",
+      "short_name": "EUR"
+    },
+    "fairer-voting-party": {
+      "name": "Fairer Voting Party",
+      "short_name": "FVP"
+    },
+    "fancy-dress-party": {
+      "name": "Fancy Dress Party",
+      "short_name": "FDP"
+    },
+    "fight-for-an-anti-war-government": {
+      "name": "Fight For an Anti-War Government",
+      "short_name": "FAWG"
+    },
+    "free-public-transport-party": {
+      "name": "Free Public Transport Party",
+      "short_name": "FPTP"
+    },
+    "freedom-alliance": {
+      "name": "Freedom Alliance",
+      "short_name": "FA"
+    },
+    "freedom-and-responsibility": {
+      "name": "Freedom and Responsibility",
+      "short_name": "FFR"
+    },
+    "friends-party": {
+      "name": "Friends Party",
+      "short_name": "Frnd"
+    },
+    "get-snouts-out-the-trough": {
+      "name": "Get Snouts Out The Trough",
+      "short_name": "GSOT"
+    },
+    "give-me-back-elmo": {
+      "name": "Give Me Back Elmo",
+      "short_name": "GMBE"
+    },
+    "greater-manchester-homeless-voice": {
+      "name": "Greater Manchester Homeless Voice",
+      "short_name": "GMHV"
+    },
+    "green-party": {
+      "name": "Green Party",
+      "short_name": "Green"
+    },
+    "green-party-northern-ireland": {
+      "name": "Green Party Northern Ireland",
+      "short_name": "Green"
+    },
+    "guildford-greenbelt-group": {
+      "name": "Guildford Greenbelt Group",
+      "short_name": "GGG"
+    },
+    "gwlad-gwlad": {
+      "name": "Gwlad Gwlad",
+      "short_name": "Gwld"
+    },
+    "hampshire-independents": {
+      "name": "Hampshire Independents",
+      "short_name": "HI"
+    },
+    "heavy-woollen-district-independents": {
+      "name": "Heavy Woollen District Independents",
+      "short_name": "HWDI"
+    },
+    "heritage-party": {
+      "name": "Heritage Party",
+      "short_name": "HPUK"
+    },
+    "hoi-polloi": {
+      "name": "Hoi Polloi",
+      "short_name": "HOPO"
+    },
+    "hugh-salmon-for-battersea-party": {
+      "name": "Hugh Salmon for Battersea Party",
+      "short_name": "HSBP"
+    },
+    "humanity": {
+      "name": "Humanity",
+      "short_name": "Hum"
+    },
+    "impact-party": {
+      "name": "Impact Party",
+      "short_name": "Impact"
+    },
+    "independence-for-scotland-party": {
+      "name": "Independence for Scotland Party",
+      "short_name": "ISP"
+    },
+    "independence-from-europe": {
+      "name": "Independence from Europe",
+      "short_name": "IFE"
+    },
+    "independent-alliance-kent": {
+      "name": "Independent Alliance (Kent)",
+      "short_name": "IAK"
+    },
+    "independent-ealing-acton-communities-public-services": {
+      "name": "Independent Ealing Acton Communities Public Services",
+      "short_name": "IEAC"
+    },
+    "independent-kidderminster-hospital-and-health-concern": {
+      "name": "Independent Kidderminster Hospital and Health Concern",
+      "short_name": "KHHC"
+    },
+    "independent-leave-the-eu-alliance": {
+      "name": "INDEPENDENT Leave-the-EU Alliance",
+      "short_name": "ILEU"
+    },
+    "independent-network": {
+      "name": "Independent Network",
+      "short_name": "INet"
+    },
+    "independent-oxford-alliance": {
+      "name": "Independent Oxford Alliance",
+      "short_name": "IOA"
+    },
+    "independent-people-together": {
+      "name": "Independent People Together",
+      "short_name": "IPT"
+    },
+    "independent-save-our-green-belt": {
+      "name": "Independent Save Our Green Belt",
+      "short_name": "ISGB"
+    },
+    "independent-save-withybush-save-lives": {
+      "name": "Independent Save Withybush Save Lives",
+      "short_name": "ISWSL"
+    },
+    "independent-sovereign-democratic-britain": {
+      "name": "Independent Sovereign Democratic Britain",
+      "short_name": "ISDB"
+    },
+    "independent-voice-for-halifax": {
+      "name": "Independent Voice for Halifax",
+      "short_name": "IVH"
+    },
+    "independents-federation-uk": {
+      "name": "Independents Federation UK",
+      "short_name": "IFED"
+    },
+    "independents-for-bristol": {
+      "name": "Independents for Bristol",
+      "short_name": "IFB"
+    },
+    "independents-for-direct-democracy": {
+      "name": "Independents for Direct Democracy",
+      "short_name": "IDD"
+    },
+    "independents-to-save-queen-mary-s-hospital": {
+      "name": "Independents to Save Queen Mary's Hospital",
+      "short_name": "ISQM"
+    },
+    "integrity-uk": {
+      "name": "Integrity UK",
+      "short_name": "IUK"
+    },
+    "islam-zinda-baad-platform": {
+      "name": "Islam Zinda Baad Platform",
+      "short_name": "IZB"
+    },
+    "justice-for-men-boys": {
+      "name": "Justice for Men & Boys",
+      "short_name": "JMB"
+    },
+    "justice-party": {
+      "name": "Justice Party",
+      "short_name": "JP"
+    },
+    "keep-it-real-party": {
+      "name": "Keep It Real Party",
+      "short_name": "KIR"
+    },
+    "kingston-independent-residents-group": {
+      "name": "Kingston Independent Residents Group",
+      "short_name": "KIRG"
+    },
+    "labour": {
+      "name": "Labour",
+      "short_name": "Lab"
+    },
+    "land-party": {
+      "name": "Land Party",
+      "short_name": "LP"
+    },
+    "left-unity": {
+      "name": "Left Unity",
+      "short_name": "LU"
+    },
+    "liberal": {
+      "name": "Liberal",
+      "short_name": "Lib"
+    },
+    "liberal-democrat": {
+      "name": "Liberal Democrat",
+      "short_name": "LD"
+    },
+    "libertarian-party": {
+      "name": "Libertarian Party",
+      "short_name": "LPUK"
+    },
+    "liberty-gb": {
+      "name": "Liberty GB",
+      "short_name": "LIGB"
+    },
+    "lincolnshire-independents-lincolnshire-first": {
+      "name": "Lincolnshire Independents Lincolnshire First",
+      "short_name": "LNIN"
+    },
+    "liverpool-community-independents": {
+      "name": "Liverpool Community Independents",
+      "short_name": "LCI"
+    },
+    "local-liberals-people-before-politics-party": {
+      "name": "Local Liberals People Before Politics Party",
+      "short_name": "LLPB"
+    },
+    "magna-carta-conservation-party-great-britain": {
+      "name": "Magna Carta Conservation Party Great Britain",
+      "short_name": "MCCP"
+    },
+    "mainstream": {
+      "name": "Mainstream",
+      "short_name": "Main"
+    },
+    "mansfield-independents": {
+      "name": "Mansfield Independents",
+      "short_name": "MIF"
+    },
+    "manston-airport-independent-party": {
+      "name": "Manston Airport Independent Party",
+      "short_name": "MAIP"
+    },
+    "matriarchal-party-united-kingdom-great-britain": {
+      "name": "Matriarchal Party United Kingdom Great Britain",
+      "short_name": "MPUK"
+    },
+    "mebyon-kernow-the-party-for-cornwall": {
+      "name": "Mebyon Kernow - The Party for Cornwall",
+      "short_name": "MK"
+    },
+    "medway-independent-party": {
+      "name": "Medway Independent Party",
+      "short_name": "MIP"
+    },
+    "middle-england-party": {
+      "name": "Middle England Party",
+      "short_name": "MEP"
+    },
+    "money-free-party": {
+      "name": "Money Free Party",
+      "short_name": "MFP"
+    },
+    "money-reform-party": {
+      "name": "Money Reform Party",
+      "short_name": "MRP"
+    },
+    "motherworld-party": {
+      "name": "Motherworld Party",
+      "short_name": "Mthr"
+    },
+    "movement-for-active-democracy-m-a-d": {
+      "name": "Movement for Active Democracy (M.A.D.)",
+      "short_name": "M.A.D."
+    },
+    "national-front": {
+      "name": "National Front",
+      "short_name": "NF"
+    },
+    "national-health-action-party": {
+      "name": "National Health Action Party",
+      "short_name": "NHAP"
+    },
+    "national-liberal-party-true-liberalism": {
+      "name": "National Liberal Party - True Liberalism",
+      "short_name": "NLP"
+    },
+    "nationwide-reform-party": {
+      "name": "Nationwide Reform Party",
+      "short_name": "NRP"
+    },
+    "new-independent-centralists": {
+      "name": "New Independent Centralists",
+      "short_name": "NIC"
+    },
+    "new-millennium-bean-party": {
+      "name": "New Millennium Bean Party",
+      "short_name": "Bean"
+    },
+    "new-open-non-political-organised-leadership": {
+      "name": "New Open Non-Political Organised Leadership",
+      "short_name": "NONPOL"
+    },
+    "newham-independents-party": {
+      "name": "Newham Independents Party",
+      "short_name": "NIP"
+    },
+    "no-candidate-deserves-my-vote": {
+      "name": "No Candidate Deserves My Vote!",
+      "short_name": "NCDV"
+    },
+    "nobody-party": {
+      "name": "Nobody Party",
+      "short_name": "NBP"
+    },
+    "north-of-england-community-alliance": {
+      "name": "North of England Community Alliance",
+      "short_name": "NEPF"
+    },
+    "northampton-save-our-public-services": {
+      "name": "Northampton - Save Our Public Services",
+      "short_name": "NSPS"
+    },
+    "official-monster-raving-loony-party": {
+      "name": "Official Monster Raving Loony Party",
+      "short_name": "MRLP"
+    },
+    "one-leicester": {
+      "name": "One Leicester",
+      "short_name": "OL"
+    },
+    "open-borders-party": {
+      "name": "Open Borders Party",
+      "short_name": "OBP"
+    },
+    "party-for-a-united-thanet": {
+      "name": "Party for a United Thanet",
+      "short_name": "PUT"
+    },
+    "party-of-women": {
+      "name": "Party of Women",
+      "short_name": "POW"
+    },
+    "patria": {
+      "name": "Patria",
+      "short_name": "Patr"
+    },
+    "patriotic-socialist-party": {
+      "name": "Patriotic Socialist Party",
+      "short_name": "PSP"
+    },
+    "people-before-profit": {
+      "name": "People Before Profit",
+      "short_name": "PBP"
+    },
+    "people-before-profit-alliance": {
+      "name": "People Before Profit Alliance",
+      "short_name": "PBPA"
+    },
+    "people-first-gwerin-gyntaf": {
+      "name": "People First - Gwerin Gyntaf",
+      "short_name": "PFGG"
+    },
+    "peoples-party-essex": {
+      "name": "Peoples Party Essex",
+      "short_name": "PPE"
+    },
+    "pirate-party-uk": {
+      "name": "Pirate Party UK",
+      "short_name": "Prte"
+    },
+    "plaid-cymru": {
+      "name": "Plaid Cymru",
+      "short_name": "PC"
+    },
+    "population-party-uk": {
+      "name": "Population Party UK",
+      "short_name": "PPUK"
+    },
+    "populist-party": {
+      "name": "Populist Party",
+      "short_name": "Popu"
+    },
+    "portsmouth-independent-party": {
+      "name": "Portsmouth Independent Party",
+      "short_name": "PIP"
+    },
+    "propel": {
+      "name": "Propel",
+      "short_name": "Pro"
+    },
+    "proud-of-oldham-saddleworth": {
+      "name": "Proud of Oldham & Saddleworth",
+      "short_name": "POS"
+    },
+    "psychedelic-movement": {
+      "name": "Psychedelic Movement",
+      "short_name": "PSY"
+    },
+    "putting-crewe-first-independent-residents-group": {
+      "name": "Putting Crewe First, Independent Residents Group",
+      "short_name": "PCFIRG"
+    },
+    "putting-croydon-first": {
+      "name": "Putting Croydon First!",
+      "short_name": "PCF"
+    },
+    "rebooting-democracy": {
+      "name": "Rebooting Democracy",
+      "short_name": "RBD"
+    },
+    "red-flag-anti-corruption": {
+      "name": "Red Flag - Anti-Corruption",
+      "short_name": "RFAC"
+    },
+    "reduce-tax-on-beer": {
+      "name": "Reduce Tax On Beer",
+      "short_name": "RTBP"
+    },
+    "reduce-vat-in-sport": {
+      "name": "Reduce VAT in Sport",
+      "short_name": "RVIS"
+    },
+    "reform-2000-party": {
+      "name": "Reform 2000 Party",
+      "short_name": "Ref 2000"
+    },
+    "reform-uk": {
+      "name": "Reform UK",
+      "short_name": "RUK"
+    },
+    "rejoin-eu": {
+      "name": "Rejoin EU",
+      "short_name": "REU"
+    },
+    "renew": {
+      "name": "Renew",
+      "short_name": "Ren"
+    },
+    "residents-for-uttlesford": {
+      "name": "Residents for Uttlesford",
+      "short_name": "R4U"
+    },
+    "respect-party": {
+      "name": "Respect Party",
+      "short_name": "Res"
+    },
+    "restoration-party": {
+      "name": "Restoration Party",
+      "short_name": "Rest"
+    },
+    "restore-the-family-for-children-s-sake": {
+      "name": "Restore the Family For Children's Sake",
+      "short_name": "RFCS"
+    },
+    "rochdale-first-party": {
+      "name": "Rochdale First Party",
+      "short_name": "RFP"
+    },
+    "save-hartlepool-hospital": {
+      "name": "Save Hartlepool Hospital",
+      "short_name": "SHH"
+    },
+    "save-king-george-hospital": {
+      "name": "Save King George Hospital",
+      "short_name": "SKGH"
+    },
+    "save-us-now": {
+      "name": "Save Us Now",
+      "short_name": "SUN"
+    },
+    "scotland-against-crooked-lawyers": {
+      "name": "Scotland Against Crooked Lawyers",
+      "short_name": "SACL"
+    },
+    "scotland-s-independence-referendum-party": {
+      "name": "Scotland's Independence Referendum Party",
+      "short_name": "SRef"
+    },
+    "scottish-family-party": {
+      "name": "Scottish Family Party",
+      "short_name": "SFP"
+    },
+    "scottish-green-party": {
+      "name": "Scottish Green Party",
+      "short_name": "Green"
+    },
+    "scottish-libertarian-party": {
+      "name": "Scottish Libertarian Party",
+      "short_name": "Scot Libt"
+    },
+    "scottish-national-party": {
+      "name": "Scottish National Party",
+      "short_name": "SNP"
+    },
+    "scottish-socialist-party": {
+      "name": "Scottish Socialist Party",
+      "short_name": "SSP"
+    },
+    "scrap-members-allowances": {
+      "name": "Scrap Members Allowances",
+      "short_name": "SMA"
+    },
+    "shared-ground": {
+      "name": "Shared Ground",
+      "short_name": "SG"
+    },
+    "shropshire-party": {
+      "name": "Shropshire Party",
+      "short_name": "Shrp"
+    },
+    "sinn-fein": {
+      "name": "Sinn Féin",
+      "short_name": "SF"
+    },
+    "social-democratic-labour-party": {
+      "name": "Social Democratic & Labour Party",
+      "short_name": "SDLP"
+    },
+    "social-democratic-party": {
+      "name": "Social Democratic Party",
+      "short_name": "SDP"
+    },
+    "social-justice-party": {
+      "name": "Social Justice party",
+      "short_name": "SJ"
+    },
+    "socialist-alternative": {
+      "name": "Socialist Alternative",
+      "short_name": "S Alt"
+    },
+    "socialist-equality-party": {
+      "name": "Socialist Equality Party",
+      "short_name": "SEP"
+    },
+    "socialist-labour-party": {
+      "name": "Socialist Labour Party",
+      "short_name": "SL"
+    },
+    "solihull-and-meriden-residents-association": {
+      "name": "Solihull and Meriden Residents Association",
+      "short_name": "SMRA"
+    },
+    "something-new": {
+      "name": "Something New",
+      "short_name": "SN"
+    },
+    "south-devon-alliance": {
+      "name": "South Devon Alliance",
+      "short_name": "SDA"
+    },
+    "southampton-independents": {
+      "name": "Southampton Independents",
+      "short_name": "ShI"
+    },
+    "southend-independent-association": {
+      "name": "Southend Independent Association",
+      "short_name": "SIA"
+    },
+    "sovereignty": {
+      "name": "Sovereignty",
+      "short_name": "Svr"
+    },
+    "space-navies-party": {
+      "name": "Space Navies Party",
+      "short_name": "SNav"
+    },
+    "staffordshire-independent-group": {
+      "name": "Staffordshire Independent Group",
+      "short_name": "SIG"
+    },
+    "stockport-fights-austerity-no-to-cuts": {
+      "name": "Stockport Fights Austerity No To Cuts",
+      "short_name": "SFAN"
+    },
+    "swale-independents": {
+      "name": "Swale Independents",
+      "short_name": "Si"
+    },
+    "taking-the-initiative-party": {
+      "name": "Taking The Initiative Party",
+      "short_name": "TI"
+    },
+    "tamsin-omond-to-the-commons": {
+      "name": "Tamsin Omond to the Commons",
+      "short_name": "TOC"
+    },
+    "tendring-first": {
+      "name": "Tendring First",
+      "short_name": "TF"
+    },
+    "the-30-50-coalition": {
+      "name": "The 30-50 Coalition",
+      "short_name": "T35C"
+    },
+    "the-above-and-beyond-party": {
+      "name": "The Above and Beyond Party",
+      "short_name": "AB"
+    },
+    "the-best-for-luton-party": {
+      "name": "The Best for Luton Party",
+      "short_name": "BfL"
+    },
+    "the-better-britain-party": {
+      "name": "The Better Britain Party",
+      "short_name": "BBP"
+    },
+    "the-birthday-party": {
+      "name": "The Birthday Party",
+      "short_name": "TBP"
+    },
+    "the-brexit-party": {
+      "name": "The Brexit Party",
+      "short_name": "BRX"
+    },
+    "the-citizens-movement-party-uk": {
+      "name": "The Citizens Movement Party UK",
+      "short_name": "CMUK"
+    },
+    "the-common-people": {
+      "name": "The Common People",
+      "short_name": "CP"
+    },
+    "the-constitution-and-reform-party": {
+      "name": "The Constitution and Reform Party",
+      "short_name": "TCRP"
+    },
+    "the-cornish-democrats": {
+      "name": "The Cornish Democrats",
+      "short_name": "TCD"
+    },
+    "the-cynon-valley-party": {
+      "name": "The Cynon Valley Party",
+      "short_name": "CVP"
+    },
+    "the-democratic-party": {
+      "name": "The Democratic Party",
+      "short_name": "DEM"
+    },
+    "the-eccentric-party-of-great-britain": {
+      "name": "The Eccentric Party of Great Britain",
+      "short_name": "EPGB"
+    },
+    "the-evolution-party": {
+      "name": "The Evolution Party",
+      "short_name": "TEP"
+    },
+    "the-independent-group-for-change": {
+      "name": "The Independent Group for Change",
+      "short_name": "IGC"
+    },
+    "the-independent-political-alliance-party": {
+      "name": "The Independent Political Alliance Party",
+      "short_name": "IPAP"
+    },
+    "the-joy-of-talk": {
+      "name": "The Joy of Talk",
+      "short_name": "JOT"
+    },
+    "the-just-political-party": {
+      "name": "The Just Political Party",
+      "short_name": "JPP"
+    },
+    "the-justice-anti-corruption-party": {
+      "name": "The Justice & Anti-Corruption Party",
+      "short_name": "JACP"
+    },
+    "the-macclesfield-independent": {
+      "name": "The Macclesfield Independent",
+      "short_name": "MACI"
+    },
+    "the-magna-carta-party": {
+      "name": "The Magna Carta Party",
+      "short_name": "MCP"
+    },
+    "the-mitre-tw9": {
+      "name": "The Mitre TW9",
+      "short_name": "MTW9"
+    },
+    "the-new-party": {
+      "name": "The New Party",
+      "short_name": "NP"
+    },
+    "the-new-society-of-worth": {
+      "name": "The New Society of Worth",
+      "short_name": "NSOW"
+    },
+    "the-north-east-party": {
+      "name": "The North East Party",
+      "short_name": "NEP"
+    },
+    "the-northern-party": {
+      "name": "The Northern Party",
+      "short_name": "NorP"
+    },
+    "the-p-n-d-p": {
+      "name": "The P.N.D.P.",
+      "short_name": "PNDP"
+    },
+    "the-party-for-poole-people-ltd": {
+      "name": "The Party for Poole People Ltd.",
+      "short_name": "Pool"
+    },
+    "the-peace-party-non-violence-justice-environment": {
+      "name": "The Peace Party - Non-violence, Justice, Environment",
+      "short_name": "PPNV"
+    },
+    "the-pilgrim-party": {
+      "name": "The Pilgrim Party",
+      "short_name": "PILP"
+    },
+    "the-pluralist-party": {
+      "name": "The Pluralist Party",
+      "short_name": "PLP"
+    },
+    "the-principles-of-politics-party": {
+      "name": "The Principles of Politics Party",
+      "short_name": "POPP"
+    },
+    "the-radical-party": {
+      "name": "The Radical Party",
+      "short_name": "Rad"
+    },
+    "the-realists-party": {
+      "name": "The Realists' Party",
+      "short_name": "TRP"
+    },
+    "the-republican-socialist-party": {
+      "name": "The Republican Socialist Party",
+      "short_name": "RS"
+    },
+    "the-roman-party-ave": {
+      "name": "The Roman Party. Ave",
+      "short_name": "Roman"
+    },
+    "the-science-party": {
+      "name": "The Science Party",
+      "short_name": "Sci"
+    },
+    "the-scottish-jacobite-party": {
+      "name": "The Scottish Jacobite Party",
+      "short_name": "SJP"
+    },
+    "the-socialist-party-of-great-britain": {
+      "name": "The Socialist Party of Great Britain",
+      "short_name": "SPGB"
+    },
+    "the-southport-party": {
+      "name": "The Southport Party",
+      "short_name": "TSP"
+    },
+    "the-sustainable-population-party": {
+      "name": "The Sustainable Population Party",
+      "short_name": "SPP"
+    },
+    "the-true-english-poetry-party": {
+      "name": "The True English (Poetry) Party",
+      "short_name": "Poet"
+    },
+    "the-u-niversal-party": {
+      "name": "The U(niversal) Party",
+      "short_name": "UniP"
+    },
+    "the-uk-progressive-democracy-party": {
+      "name": "The UK Progressive Democracy Party",
+      "short_name": "UKPDP"
+    },
+    "the-universal-good-party": {
+      "name": "The Universal Good Party",
+      "short_name": "UGP"
+    },
+    "the-whig-party": {
+      "name": "The Whig Party",
+      "short_name": "Whig"
+    },
+    "the-workers-party": {
+      "name": "The Workers' Party",
+      "short_name": "WP"
+    },
+    "the-yorkshire-party": {
+      "name": "The Yorkshire Party",
+      "short_name": "Yrks"
+    },
+    "the-yoruba-party-in-the-uk": {
+      "name": "The Yoruba Party in the UK",
+      "short_name": "YPUK"
+    },
+    "the-youth-party": {
+      "name": "The Youth Party",
+      "short_name": "Yth"
+    },
+    "touch-love-worldwide-uk": {
+      "name": "Touch Love Worldwide (UK)",
+      "short_name": "TLW"
+    },
+    "trade-unionist-and-socialist-coalition": {
+      "name": "Trade Unionist and Socialist Coalition",
+      "short_name": "TUSC"
+    },
+    "traditional-unionist-voice": {
+      "name": "Traditional Unionist Voice",
+      "short_name": "TUV"
+    },
+    "transform-party": {
+      "name": "Transform Party",
+      "short_name": "Transform"
+    },
+    "true-fair-party": {
+      "name": "True & Fair Party",
+      "short_name": "TFB"
+    },
+    "trust": {
+      "name": "Trust",
+      "short_name": "Tru"
+    },
+    "ubuntu-party": {
+      "name": "Ubuntu Party",
+      "short_name": "TUP"
+    },
+    "uk-independence-party": {
+      "name": "UK Independence Party",
+      "short_name": "UKIP"
+    },
+    "uk-voice": {
+      "name": "UK Voice",
+      "short_name": "UKV"
+    },
+    "ulster-unionist-party": {
+      "name": "Ulster Unionist Party",
+      "short_name": "UUP"
+    },
+    "united-voice": {
+      "name": "United Voice",
+      "short_name": "UV"
+    },
+    "unity-for-peace-and-socialism": {
+      "name": "Unity for Peace and Socialism",
+      "short_name": "UPS"
+    },
+    "vapers-in-power": {
+      "name": "Vapers In Power",
+      "short_name": "Vap"
+    },
+    "veterans-and-people-s-party": {
+      "name": "Veterans and People's Party",
+      "short_name": "VPP"
+    },
+    "virtue-currency-cognitive-appraisal-party": {
+      "name": "Virtue Currency Cognitive Appraisal Party",
+      "short_name": "VCCA"
+    },
+    "volt-united-kingdom": {
+      "name": "Volt United Kingdom",
+      "short_name": "VUK"
+    },
+    "war-veteran-s-pro-traditional-family-party": {
+      "name": "War Veteran's Pro-Traditional Family Party",
+      "short_name": "WVP"
+    },
+    "we-are-the-reality-party": {
+      "name": "We Are The Reality Party",
+      "short_name": "WARP"
+    },
+    "wessex-regionalists": {
+      "name": "Wessex Regionalists",
+      "short_name": "WR"
+    },
+    "women-s-equality-party": {
+      "name": "Women's Equality Party",
+      "short_name": "WEP"
+    },
+    "workers-party-of-britain": {
+      "name": "Workers Party of Britain",
+      "short_name": "WPB"
+    },
+    "workers-revolutionary-party": {
+      "name": "Workers Revolutionary Party",
+      "short_name": "WRP"
+    },
+    "world-peace-through-song": {
+      "name": "World Peace Through Song",
+      "short_name": "WPTS"
+    },
+    "wycombe-independents": {
+      "name": "Wycombe Independents",
+      "short_name": "WY"
+    },
+    "yeshua": {
+      "name": "Yeshua",
+      "short_name": "Yesh"
+    },
+    "yorkshire-first": {
+      "name": "Yorkshire First",
+      "short_name": "YF"
+    },
+    "you-party": {
+      "name": "You Party",
+      "short_name": "You"
+    },
+    "young-people-s-party": {
+      "name": "Young People's Party",
+      "short_name": "YPP"
+    },
+    "your-right-to-democracy-party-limited": {
+      "name": "Your Right To Democracy Party Limited",
+      "short_name": "YRDPL"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+schema = 5
+body = "uk.union.commons"
+date = 2015-05-07
+kinds = ["eligible", "invalid", "votes"]
+sections = ["vote"]
+channels = []
+hierarchies = ["electoral"]
+
+[source]
+publisher = "House of Commons Library"
+title = "UK general election on 07 May 2015: candidate-level result data"
+url = "https://electionresults.parliament.uk/general-elections/2/candidacies.csv"
+licence = "Open Parliament Licence v3.0"
+attribution = "Contains Parliamentary information licensed under the Open Parliament Licence v3.0 (https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/); data set: https://electionresults.parliament.uk/general-elections/2/candidacies.csv; the data were changed (reshaped into one long table per constituency)."
+retrieved = 2026-12-30
+sha256 = "ba30b9a9bceea0a8679908820e217f9f8898cdfe767d181955b6358c95064d0a"
+
+[build]
+maker = "makers/uk/union/commons.py"
+made_on = 2026-12-30

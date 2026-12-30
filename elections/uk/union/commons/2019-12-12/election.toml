@@ -1,0 +1,20 @@
+schema = 5
+body = "uk.union.commons"
+date = 2019-12-12
+kinds = ["eligible", "invalid", "votes"]
+sections = ["vote"]
+channels = []
+hierarchies = ["electoral"]
+
+[source]
+publisher = "House of Commons Library"
+title = "UK general election on 12 December 2019: candidate-level result data"
+url = "https://electionresults.parliament.uk/general-elections/4/candidacies.csv"
+licence = "Open Parliament Licence v3.0"
+attribution = "Contains Parliamentary information licensed under the Open Parliament Licence v3.0 (https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/); data set: https://electionresults.parliament.uk/general-elections/4/candidacies.csv; the data were changed (reshaped into one long table per constituency)."
+retrieved = 2026-12-30
+sha256 = "530b76d848bd3d6a7182a353635c00f17244e476d124c23b268b96d3abac02fa"
+
+[build]
+maker = "makers/uk/union/commons.py"
+made_on = 2026-12-30

@@ -1,0 +1,20 @@
+schema = 5
+body = "uk.union.commons"
+date = 2024-07-04
+kinds = ["eligible", "invalid", "votes"]
+sections = ["vote"]
+channels = []
+hierarchies = ["electoral"]
+
+[source]
+publisher = "House of Commons Library"
+title = "UK general election on 04 July 2024: candidate-level result data"
+url = "https://electionresults.parliament.uk/general-elections/6/candidacies.csv"
+licence = "Open Parliament Licence v3.0"
+attribution = "Contains Parliamentary information licensed under the Open Parliament Licence v3.0 (https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/); data set: https://electionresults.parliament.uk/general-elections/6/candidacies.csv; the data were changed (reshaped into one long table per constituency)."
+retrieved = 2026-12-30
+sha256 = "ad3b5a0a9970f54742bcaf771f2c2770cdcb55b67801a9e85ac44f7dae5188ad"
+
+[build]
+maker = "makers/uk/union/commons.py"
+made_on = 2026-12-30

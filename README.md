@@ -29,10 +29,15 @@ file.
 | `elections/de/mv/landtag/2026-09-20/` | Landtag Mecklenburg-Vorpommern | final | Wahlbezirk | 59448 |
 | `elections/de/st/landtag/2021-06-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 88921 |
 | `elections/de/st/landtag/2026-09-06/` | Landtag von Sachsen-Anhalt | final | Wahlbezirk | 69946 |
+| `elections/uk/union/commons/2010-05-06/` | House of Commons, general election | final | constituency | 5450 |
+| `elections/uk/union/commons/2015-05-07/` | House of Commons, general election | final | constituency | 5271 |
+| `elections/uk/union/commons/2017-06-08/` | House of Commons, general election | final | constituency | 4604 |
+| `elections/uk/union/commons/2019-12-12/` | House of Commons, general election | final | constituency | 4620 |
+| `elections/uk/union/commons/2024-07-04/` | House of Commons, general election | final | constituency | 5815 |
 
 The folders follow the key of the body: `de.st.landtag` lies in `de/st/landtag/`, country
-first, then the Land (`bund` for the whole country), then the body and the day of the
-election. `wahlwerk.io.get_folder` turns a key into that path. The terms, the votes in the
+first, then the Land (`bund` for the whole country; `union` for the United Kingdom as a
+whole), then the body and the day of the election. `wahlwerk.io.get_folder` turns a key into that path. The terms, the votes in the
 chamber and the [law texts](laws/README.md) are sorted in the same way.
 
 ## Terms and votes in the chamber
