@@ -50,7 +50,7 @@ from pathlib import Path
 
 from wahlwerk.errors import InputError
 from wahlwerk.io import Bundle, get_folder, read_bundle, write_bundle
-from wahlwerk.model import Hierarchy, Tally, TallyRow
+from wahlwerk.model import Hierarchy, ListsPerUnit, Tally, TallyRow
 
 BODY = "de.bund.bundestag"
 TOP = "de.bund"
@@ -168,6 +168,25 @@ PARTY_TABLE = (
     "Ergebnisse früherer Bundestagswahlen, Anhang: Erläuterungen der in den Tabellen "
     "aufgeführten Kurzbezeichnungen der Parteien, pp. 144-147, "
     f"{ADDRESS}/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf"
+)
+
+
+# In 1990 the 5 % were asked for in one of two parts of the country. The eastern part is the
+# five Länder that joined in 1990 and the Wahlkreise of Berlin that the table names after
+# Bezirke of the eastern half of the city (257 to 261); the others are named after Bezirke
+# of the western half.
+DAY_TWO_AREAS = date(1990, 12, 2)
+AREAS = {"west": f"{TOP}.west", "ost": f"{TOP}.ost"}
+LAENDER_OST = ("de.bb", "de.mv", "de.sn", "de.st", "de.th")
+BERLIN_OST = range(257, 262)
+
+SEATS = "seats.csv"  # the seats per Land of the second file, written by the maker
+
+# Where it is on record that a party stands with a list in each Land and with none for the whole.
+LISTS_SOURCE = (
+    f"{OVERVIEW}, the seats 'Landesliste' of each Land: every seat that is not won in a "
+    "Wahlkreis comes from the list of a Land. Named here is every party with a vote that "
+    "is counted for the lists."
 )
 
 
@@ -600,6 +619,12 @@ def make_bundle(
     rows: list[TallyRow] = []
     options: dict[str, str | None] = {}
     units: dict[str, tuple[str, str | None]] = {TOP: ("bund", None)}
+    # the vote that fills the lists is the last on the paper: the one vote of 1949, later the second
+    with_lists: set[str] = set()
+    areas: dict[str, tuple[str, str | None]] = {
+        TOP: ("bund", None),
+        **{area: ("wahlgebiet", TOP) for area in AREAS.values()},
+    }
     for line in table.lines:
         if line.level != "wahlkreis":
             continue
@@ -608,6 +633,8 @@ def make_bundle(
         unit = f"{TOP}.wk.{line.number:03d}"
         units[line.land] = ("land", TOP)
         units[unit] = ("wahlkreis", line.land)
+        is_east = line.land in LAENDER_OST or (line.land == "de.be" and line.number in BERLIN_OST)
+        areas[unit] = ("wahlkreis", AREAS["ost" if is_east else "west"])
         for kind in ("eligible", "voters"):
             rows.append(TallyRow(unit, kind, None, None, None, need_count(line, kind, None)))
         for section in table.sections:
@@ -624,6 +651,8 @@ def make_bundle(
                 votes[option] += found
                 stood.add(option)
                 options[option] = parties[name]
+                if section == table.sections[-1] and found and parties[name]:
+                    with_lists.add(option)
             rows += [
                 TallyRow(unit, "votes", section, None, option, votes[option])
                 for option in sorted(stood)
@@ -643,7 +672,15 @@ def make_bundle(
         channels=(),
         tally=Tally(rows),
         options=dict(sorted(options.items())),
-        hierarchies={"electoral": Hierarchy("electoral", units)},
+        hierarchies={
+            "electoral": Hierarchy("electoral", units),
+            **(
+                {"wahlgebiet": Hierarchy("wahlgebiet", areas)}
+                if release.day == DAY_TWO_AREAS
+                else {}
+            ),
+        },
+        lists=(ListsPerUnit(level="land", parties=frozenset(with_lists), source=LISTS_SOURCE),),
         source={
             "publisher": PUBLISHER,
             "title": table.title,
@@ -667,6 +704,13 @@ def make_bundle(
                 part
                 for part in (
                     release.note,
+                    "The hierarchy wahlgebiet puts every Wahlkreis in the western or the "
+                    "eastern part of the country, in which the 5 % were asked for: eastern "
+                    "are the five Länder that joined in 1990 and the Wahlkreise 257 to 261 of "
+                    "Berlin, which the table names after Bezirke of the eastern half of the "
+                    "city; no file of the publisher says so."
+                    if release.day == DAY_TWO_AREAS
+                    else "",
                     "The file writes 0 both for no votes and for a party that did not stand; "
                     "a row of votes is written only for a count above 0."
                     if not table.says_who_stood
@@ -735,9 +779,29 @@ def write_official(
         "the whole country, read from them by the maker, with the columns named as in the\n"
         "file (BE: the members for Berlin, who until 1990 were not elected by the voters):\n\n"
         + "\n".join(table)
-        + "\n\nThe seats per Land are in the file.\n",
+        + f"\n\n`{SEATS}` holds the seats per Land as the maker read them from these lines, with\n"
+        "the keys of the bundle: the Land, the option, its seats there, and how many of them\n"
+        "were won in a Wahlkreis and how many came from the list of the Land.\n",
         encoding="utf-8",
         newline="\n",
+    )
+    # the same per Land, for whoever compares a run with the published seats
+    lines = ["unit,option,seats,seats_wahlkreis,seats_list"]
+    for party, entry in sorted(entries.items()):
+        for unit in sorted({unit for unit, _, _ in entry.seats if unit != TOP}):
+            total, won, listed = (
+                entry.seats.get((unit, "Sitze", how), 0)
+                for how in ("Gesamt", "Wahlkreis", "Landesliste")
+            )
+            if total != won + listed:
+                raise InputError(
+                    f"{release.year}, {entry.name} in {unit}: {total} seats are not "
+                    f"{won} of Wahlkreise and {listed} of the list"
+                )
+            if total:
+                lines.append(f"{unit},{party},{total},{won},{listed}")
+    (target / "official" / SEATS).write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
 
 

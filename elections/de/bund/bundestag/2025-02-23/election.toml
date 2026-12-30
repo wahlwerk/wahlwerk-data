@@ -21,3 +21,8 @@ made_from = "btw2025_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "31ab27391d5753a6a972936d436092879f5c9cca11570272cd72e3e272d16731"
 made_on = 2026-12-30
 note = ""
+
+[[lists]]
+level = "land"
+parties = ["afd", "bp", "bsw", "buendnis-c", "buendnis-deutschland", "bueso", "cdu", "csu", "diebasis", "fdp", "fw", "gruene", "linke", "menschliche-welt", "mera25", "mlpd", "oedp", "partei", "pdf", "pdh", "piraten", "sgp", "spd", "ssw", "team-todenhoefer", "tierschutzpartei", "verjuengungsforschung", "volt", "werteunion"]
+source = "btw_ab49_datenbank_ergebnisse.csv, the seats 'Landesliste' of each Land: every seat that is not won in a Wahlkreis comes from the list of a Land. Named here is every party with a vote that is counted for the lists."

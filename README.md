@@ -144,6 +144,15 @@ more in 1983. The bundle keeps the published numbers.
   apart.
 - In 1949 a voter had one vote (section `stimme`). Until 1987 the tables are the Bundesgebiet
   without Berlin; the members for Berlin were not elected by the voters.
+- The published seats of every Land and party, and how many of them were won in a Wahlkreis, are
+  `official/seats.csv`. The maker takes them from the second file and raises when the seats of a
+  line are not its Wahlkreis seats plus its list seats. The engine's golden test compares its
+  runs with this file.
+- Every party with a Zweitstimme (in 1949 a vote) in a Land is taken to have stood with a
+  Landesliste there (`[[lists]]` in `election.toml`). The published files do not name the lists.
+- The bundle of 1990 has a second tree, `units/wahlgebiet.csv`: the western Länder with the
+  Wahlkreise 249 to 256 of Berlin, and the eastern Länder with the Wahlkreise 257 to 261, as
+  Sec. 53 (1) of the Bundeswahlgesetz of that election names them. The 5 % counted in either.
 - The tables until 2002 write `0` both for no votes and for a party that did not stand, so a row
   of votes is written only for a count above 0.
 - The election of 2021 was repeated in parts of Berlin on 11 February 2024. `2021-09-26/` is the

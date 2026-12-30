@@ -19,4 +19,6 @@ file (BE: the members for Berlin, who until 1990 were not elected by the voters)
 | `linke` | Die Linke | 69 | 64 | 5 | 69 | 64 | 5 |
 | `spd` | SPD | 153 | 94 | 59 | 153 | 94 | 59 |
 
-The seats per Land are in the file.
+`seats.csv` holds the seats per Land as the maker read them from these lines, with
+the keys of the bundle: the Land, the option, its seats there, and how many of them
+were won in a Wahlkreis and how many came from the list of the Land.

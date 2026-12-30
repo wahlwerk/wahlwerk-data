@@ -21,3 +21,8 @@ made_from = "btw1969_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "c276c465b4a85b36b2cf38bd877ce9ca4cfc3c50247d027d87500f0223168534"
 made_on = 2026-12-30
 note = "The file writes 0 both for no votes and for a party that did not stand; a row of votes is written only for a count above 0."
+
+[[lists]]
+level = "land"
+parties = ["adf", "bp", "cdu", "csu", "ep", "fdp", "fsu", "gpd", "npd", "spd", "uap", "zentrum"]
+source = "btw_ab49_datenbank_ergebnisse.csv, the seats 'Landesliste' of each Land: every seat that is not won in a Wahlkreis comes from the list of a Land. Named here is every party with a vote that is counted for the lists."

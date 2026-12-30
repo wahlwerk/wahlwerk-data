@@ -16,4 +16,6 @@ file (BE: the members for Berlin, who until 1990 were not elected by the voters)
 | `fdp` | FDP | 54 | 54 |  | 53 | 53 |  |
 | `spd` | SPD | 228 | 101 | 127 | 218 | 91 | 127 |
 
-The seats per Land are in the file.
+`seats.csv` holds the seats per Land as the maker read them from these lines, with
+the keys of the bundle: the Land, the option, its seats there, and how many of them
+were won in a Wahlkreis and how many came from the list of the Land.

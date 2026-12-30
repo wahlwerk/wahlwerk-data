@@ -21,3 +21,8 @@ made_from = "btw2021-w_kerg.csv in btw_kerg.zip, kept in as_found"
 sha256_made_from = "ac5d62cc9df7c681cb39baecb6602a8a766e43fea3000c50fb434225cc007ca8"
 made_on = 2026-12-30
 note = "The result of the election of 26 September 2021 after it was repeated in parts of Berlin on 11 February 2024: the counts of the Wahlkreise outside Berlin are those of 2021."
+
+[[lists]]
+level = "land"
+parties = ["afd", "bp", "buendnis-c", "buendnis21", "buergerbewegung", "bueso", "cdu", "csu", "dib", "die-grauen", "diebasis", "dkp", "fdp", "fw", "gartenpartei", "gesundheitsforschung", "gruene", "iii-weg", "lfk", "liebe", "linke", "lkr", "menschliche-welt", "mlpd", "npd", "oedp", "partei", "pdf", "pdh", "piraten", "sgp", "spd", "ssw", "team-todenhoefer", "tierschutzallianz", "tierschutzpartei", "unabhaengige", "urbane", "v-partei3", "volt"]
+source = "btw_ab49_datenbank_ergebnisse.csv, the seats 'Landesliste' of each Land: every seat that is not won in a Wahlkreis comes from the list of a Land. Named here is every party with a vote that is counted for the lists."
