@@ -14,9 +14,10 @@ zieschang = "cdu"
 von-angern = "linke"
 
 [source]
-publisher = "de.wikipedia.org (secondary: the record of the Landtag itself is not retrieved yet)"
-title = "Wahl des Ministerpräsidenten von Sachsen-Anhalt am 8. Dezember 2026"
-url = "https://de.wikipedia.org/wiki/Wahl_des_Ministerpr%C3%A4sidenten_von_Sachsen-Anhalt_am_8._Dezember_2026"
-licence = "the counts are facts; no file is kept"
+publisher = "Landtag von Sachsen-Anhalt"
+title = "Stenografischer Bericht 9/5, 5. Sitzung, 8. Dezember 2026, Tagesordnungspunkt 1"
+url = "https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp9/005stzg.pdf"
+licence = "not stated; the counts are facts taken from the text, the file is not kept"
 retrieved = 2026-12-30
-note = "All eight counts agree with a second secondary source, https://stifo.de/pages/ministerpraesidentenwahl-sachsen-anhalt-8-dezember-2026-ergebnis"
+sha256 = "41092a64a00df2138f20651c363dbfa72a7c7baa454b39a70341b9441c266e52"
+note = "First ballot pp. 8-9, second ballot p. 13: all eight counts, and in each ballot 83 papers cast and none invalid."
