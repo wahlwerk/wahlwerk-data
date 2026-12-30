@@ -220,6 +220,12 @@ United Kingdom, those of 2010 to 2019 and those of 2024. The bundles of the Hous
 have two hierarchies: `electoral` groups the constituencies by country, `regional` by the
 twelve regions, which are the nine regions of England, Scotland, Wales and Northern Ireland.
 
+`places/outlines/outlines.geojson` holds the outlines of the 16 Länder, of Germany, of the United
+Kingdom and of the land around them, for a map. `makers/outlines.py` takes them out of the file
+of Natural Earth that `places/outlines/source.toml` names (public domain), simplifies them to
+2 km and leaves out islands under 25 km². The file itself is not in the repository because of
+its size; its address and checksum are.
+
 ## Licence
 
 The code is under the licence in `LICENSE`. Each bundle keeps the licence of its
